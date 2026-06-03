@@ -3,6 +3,8 @@
 	"key.minesight.identify_held_item": "Identify Held Item",
 	"key.minesight.toggle": "Toggle MineSight",
 	"key.minesight.toggle_target_highlight": "Toggle Target Highlight",
+	"key.minesight.toggle_target_info_hud": "Toggle Target Info HUD",
+	"key.minesight.toggle_auto_identify": "Toggle Auto Identify",
 	"category.minesight": "MineSight",
 	"key.category.minesight.minesight": "MineSight"
 }

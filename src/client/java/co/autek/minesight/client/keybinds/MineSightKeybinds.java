@@ -18,6 +18,8 @@ public final class MineSightKeybinds {
 	private static KeyMapping identifyHeldItem;
 	private static KeyMapping toggleMineSight;
 	private static KeyMapping toggleTargetHighlight;
+	private static KeyMapping toggleTargetInfoHud;
+	private static KeyMapping toggleAutoIdentify;
 
 	private MineSightKeybinds() {
 	}
@@ -27,6 +29,8 @@ public final class MineSightKeybinds {
 		identifyHeldItem = registerKey("key.minesight.identify_held_item", GLFW.GLFW_KEY_N);
 		toggleMineSight = registerKey("key.minesight.toggle", GLFW.GLFW_KEY_M);
 		toggleTargetHighlight = registerKey("key.minesight.toggle_target_highlight", GLFW.GLFW_KEY_H);
+		toggleTargetInfoHud = registerKey("key.minesight.toggle_target_info_hud", GLFW.GLFW_KEY_J);
+		toggleAutoIdentify = registerKey("key.minesight.toggle_auto_identify", GLFW.GLFW_KEY_K);
 	}
 
 	public static void handleClientTick(Minecraft client) {
@@ -56,6 +60,20 @@ public final class MineSightKeybinds {
 			MineSightOutput.sendMessage(ClientConfig.targetHighlightEnabled
 					? "Target highlight enabled."
 					: "Target highlight disabled.");
+		}
+
+		while (toggleTargetInfoHud.consumeClick()) {
+			ClientConfig.targetInfoHudEnabled = !ClientConfig.targetInfoHudEnabled;
+			MineSightOutput.sendMessage(ClientConfig.targetInfoHudEnabled
+					? "Target info HUD enabled."
+					: "Target info HUD disabled.");
+		}
+
+		while (toggleAutoIdentify.consumeClick()) {
+			ClientConfig.autoIdentifyEnabled = !ClientConfig.autoIdentifyEnabled;
+			MineSightOutput.sendMessage(ClientConfig.autoIdentifyEnabled
+					? "Auto identify enabled."
+					: "Auto identify disabled.");
 		}
 	}
 

@@ -19,6 +19,14 @@ public final class ClientConfig {
 	public static boolean targetHighlightPulseEnabled = true;
 	public static float targetHighlightPulseSpeed = 1.5F;
 
+	public static boolean targetInfoHudEnabled = true;
+
+	public static boolean autoIdentifyEnabled = false;
+	public static int autoIdentifyCooldownTicks = 40;
+	public static double autoIdentifyMinDistanceChange = 0.5D;
+	public static boolean autoIdentifyIncludeBlocks = true;
+	public static boolean autoIdentifyIncludeEntities = true;
+
 	private ClientConfig() {
 	}
 }
