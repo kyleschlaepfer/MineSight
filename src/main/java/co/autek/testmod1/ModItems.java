@@ -8,13 +8,8 @@ import net.minecraft.world.item.Item;
 
 import java.util.function.Function;
 
+// Register your items here using register("your_item", YourItemClass::new, new Item.Properties());
 public class ModItems {
-    public static final Item TEST_ITEM = register(
-            "test_item",
-            LaunchItem::new,
-            new Item.Properties().stacksTo(1)
-    );
-
     public static <T extends Item> T register(String name, Function<Item.Properties, T> itemFactory, Item.Properties settings) {
         ResourceKey<Item> itemKey = ResourceKey.create(
                 Registries.ITEM,
@@ -28,6 +23,7 @@ public class ModItems {
     }
 
     public static void initialize() {
-        TestMod1.LOGGER.info("Registering items for " + TestMod1.MOD_ID);
+        // Add calls to register(...) here when new items are introduced.
+        TestMod1.LOGGER.info("No items registered");
     }
 }
