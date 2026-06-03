@@ -2,6 +2,7 @@
 	"key.minesight.identify_target": "Identify Target",
 	"key.minesight.identify_held_item": "Identify Held Item",
 	"key.minesight.toggle": "Toggle MineSight",
+	"key.minesight.toggle_target_highlight": "Toggle Target Highlight",
 	"category.minesight": "MineSight",
 	"key.category.minesight.minesight": "MineSight"
 }

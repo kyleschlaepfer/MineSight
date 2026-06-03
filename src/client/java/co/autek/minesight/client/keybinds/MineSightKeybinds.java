@@ -17,6 +17,7 @@ public final class MineSightKeybinds {
 	private static KeyMapping identifyTarget;
 	private static KeyMapping identifyHeldItem;
 	private static KeyMapping toggleMineSight;
+	private static KeyMapping toggleTargetHighlight;
 
 	private MineSightKeybinds() {
 	}
@@ -25,6 +26,7 @@ public final class MineSightKeybinds {
 		identifyTarget = registerKey("key.minesight.identify_target", GLFW.GLFW_KEY_B);
 		identifyHeldItem = registerKey("key.minesight.identify_held_item", GLFW.GLFW_KEY_N);
 		toggleMineSight = registerKey("key.minesight.toggle", GLFW.GLFW_KEY_M);
+		toggleTargetHighlight = registerKey("key.minesight.toggle_target_highlight", GLFW.GLFW_KEY_H);
 	}
 
 	public static void handleClientTick(Minecraft client) {
@@ -47,6 +49,13 @@ public final class MineSightKeybinds {
 		while (toggleMineSight.consumeClick()) {
 			ClientConfig.enabled = !ClientConfig.enabled;
 			MineSightOutput.sendMessage(ClientConfig.enabled ? "MineSight enabled" : "MineSight disabled");
+		}
+
+		while (toggleTargetHighlight.consumeClick()) {
+			ClientConfig.targetHighlightEnabled = !ClientConfig.targetHighlightEnabled;
+			MineSightOutput.sendMessage(ClientConfig.targetHighlightEnabled
+					? "Target highlight enabled"
+					: "Target highlight disabled");
 		}
 	}
 
