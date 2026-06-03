@@ -1,9 +1,61 @@
 package co.autek.minesight.client.keybinds;
 
-/**
- * Future registration point for MineSight client keybinds.
- */
+import co.autek.minesight.MineSight;
+import co.autek.minesight.client.config.ClientConfig;
+import co.autek.minesight.client.item.ItemDescriber;
+import co.autek.minesight.client.output.MineSightOutput;
+import co.autek.minesight.client.target.TargetIdentifier;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
+
 public final class MineSightKeybinds {
+	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(MineSight.id("minesight"));
+
+	private static KeyMapping identifyTarget;
+	private static KeyMapping identifyHeldItem;
+	private static KeyMapping toggleMineSight;
+
 	private MineSightKeybinds() {
+	}
+
+	public static void register() {
+		identifyTarget = registerKey("key.minesight.identify_target", GLFW.GLFW_KEY_B);
+		identifyHeldItem = registerKey("key.minesight.identify_held_item", GLFW.GLFW_KEY_N);
+		toggleMineSight = registerKey("key.minesight.toggle", GLFW.GLFW_KEY_M);
+	}
+
+	public static void handleClientTick(Minecraft client) {
+		if (client == null || client.player == null || client.level == null || client.screen != null) {
+			return;
+		}
+
+		while (identifyTarget.consumeClick()) {
+			if (ClientConfig.enabled) {
+				TargetIdentifier.identifyCurrentTarget();
+			}
+		}
+
+		while (identifyHeldItem.consumeClick()) {
+			if (ClientConfig.enabled) {
+				ItemDescriber.describeHeldItem();
+			}
+		}
+
+		while (toggleMineSight.consumeClick()) {
+			ClientConfig.enabled = !ClientConfig.enabled;
+			MineSightOutput.sendMessage(ClientConfig.enabled ? "MineSight enabled" : "MineSight disabled");
+		}
+	}
+
+	private static KeyMapping registerKey(String translationKey, int defaultKey) {
+		return KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				translationKey,
+				InputConstants.Type.KEYSYM,
+				defaultKey,
+				CATEGORY
+		));
 	}
 }
