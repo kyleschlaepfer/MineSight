@@ -1,31 +1,31 @@
 {
 	"schemaVersion": 1,
-	"id": "template-mod",
+	"id": "testmod1",
 	"version": "${version}",
-	"name": "Template Mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Test Mod 1",
+	"description": "A small Fabric mod for learning Minecraft mod development.",
 	"authors": [
-		"Me!"
+		"Kyle Schlaepfer"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://autek.co",
+		"sources": "https://github.com/kyle9242003/TestMod1"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/template-mod/icon.png",
+	"icon": "assets/testmod1/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.TemplateMod"
+			"co.autek.testmod1.TestMod1"
 		],
 		"client": [
-			"com.example.client.TemplateModClient"
+			"co.autek.testmod1.client.TestMod1Client"
 		]
 	},
 	"mixins": [
-		"template-mod.mixins.json",
+		"testmod1.mixins.json",
 		{
-			"config": "template-mod.client.mixins.json",
+			"config": "testmod1.client.mixins.json",
 			"environment": "client"
 		}
 	],
