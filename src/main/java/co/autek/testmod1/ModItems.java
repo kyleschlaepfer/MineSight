@@ -11,8 +11,8 @@ import java.util.function.Function;
 public class ModItems {
     public static final Item TEST_ITEM = register(
             "test_item",
-            Item::new,
-            new Item.Properties()
+            LaunchItem::new,
+            new Item.Properties().stacksTo(1)
     );
 
     public static <T extends Item> T register(String name, Function<Item.Properties, T> itemFactory, Item.Properties settings) {
