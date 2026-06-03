@@ -18,7 +18,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"template-mod" {
+		"testmod1" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
