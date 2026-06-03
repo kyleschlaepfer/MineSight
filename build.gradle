@@ -18,7 +18,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"testmod1" {
+		"minesight" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

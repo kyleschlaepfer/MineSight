@@ -1,31 +1,31 @@
 {
 	"schemaVersion": 1,
-	"id": "testmod1",
+	"id": "minesight",
 	"version": "${version}",
-	"name": "Test Mod 1",
-	"description": "A small Fabric mod for learning Minecraft mod development.",
+	"name": "MineSight",
+	"description": "A Fabric Minecraft accessibility mod focused on block, item, and environment identification for low-vision and visually impaired players.",
 	"authors": [
 		"Kyle Schlaepfer"
 	],
 	"contact": {
-		"homepage": "https://autek.co",
-		"sources": "https://github.com/kyle9242003/TestMod1"
+		"homepage": "https://github.com/kyleschlaepfer/MineSight",
+		"sources": "https://github.com/kyleschlaepfer/MineSight"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/testmod1/icon.png",
+	"icon": "assets/minesight/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"co.autek.testmod1.TestMod1"
+			"co.autek.minesight.MineSight"
 		],
 		"client": [
-			"co.autek.testmod1.client.TestMod1Client"
+			"co.autek.minesight.client.MineSightClient"
 		]
 	},
 	"mixins": [
-		"testmod1.mixins.json",
+		"minesight.mixins.json",
 		{
-			"config": "testmod1.client.mixins.json",
+			"config": "minesight.client.mixins.json",
 			"environment": "client"
 		}
 	],

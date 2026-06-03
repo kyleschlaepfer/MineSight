@@ -1,13 +1,12 @@
-package co.autek.testmod1;
+package co.autek.minesight;
 
 import net.fabricmc.api.ModInitializer;
-
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class TestMod1 implements ModInitializer {
-	public static final String MOD_ID = "testmod1";
+public class MineSight implements ModInitializer {
+	public static final String MOD_ID = "minesight";
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
@@ -17,8 +16,6 @@ public class TestMod1 implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		ModItems.initialize();
-
-		LOGGER.info("Hello Fabric world!");
+		LOGGER.info("MineSight initialized");
 	}
 }

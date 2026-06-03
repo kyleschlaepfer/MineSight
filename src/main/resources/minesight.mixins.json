@@ -1,9 +1,9 @@
 {
 	"required": true,
-	"package": "co.autek.testmod1.mixin",
+	"package": "co.autek.minesight.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": [
-		"MinecraftClientMixin"
+	"mixins": [
+		"MinecraftServerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
