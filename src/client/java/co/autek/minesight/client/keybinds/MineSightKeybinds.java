@@ -48,14 +48,14 @@ public final class MineSightKeybinds {
 
 		while (toggleMineSight.consumeClick()) {
 			ClientConfig.enabled = !ClientConfig.enabled;
-			MineSightOutput.sendMessage(ClientConfig.enabled ? "MineSight enabled" : "MineSight disabled");
+			MineSightOutput.sendMessage(ClientConfig.enabled ? "MineSight enabled." : "MineSight disabled.");
 		}
 
 		while (toggleTargetHighlight.consumeClick()) {
 			ClientConfig.targetHighlightEnabled = !ClientConfig.targetHighlightEnabled;
 			MineSightOutput.sendMessage(ClientConfig.targetHighlightEnabled
-					? "Target highlight enabled"
-					: "Target highlight disabled");
+					? "Target highlight enabled."
+					: "Target highlight disabled.");
 		}
 	}
 

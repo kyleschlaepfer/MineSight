@@ -19,13 +19,13 @@ public final class ItemDescriber {
 
 		ItemStack stack = client.player.getMainHandItem();
 		if (stack.isEmpty()) {
-			MineSightOutput.sendMessage("Empty hand.");
+			MineSightOutput.sendMessage("Held item: Empty hand.");
 			return;
 		}
 
 		String name = stack.getHoverName().getString();
 		if (!ClientConfig.detailedOutput) {
-			MineSightOutput.sendMessage("Held item: " + name + ".");
+			MineSightOutput.sendMessage("Held item: " + name + ", count " + stack.getCount() + ".");
 			return;
 		}
 
@@ -39,7 +39,7 @@ public final class ItemDescriber {
 			int remainingDurability = maxDurability - stack.getDamageValue();
 			message.append(", durability ")
 					.append(remainingDurability)
-					.append(" of ")
+					.append(" / ")
 					.append(maxDurability);
 		}
 

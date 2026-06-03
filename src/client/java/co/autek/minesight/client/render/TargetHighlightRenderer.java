@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -72,21 +71,28 @@ public final class TargetHighlightRenderer {
 		double y = blockPos.getY() - cameraPos.y;
 		double z = blockPos.getZ() - cameraPos.z;
 
-		RenderType renderType = ClientConfig.targetHighlightThroughWalls
-				? RenderTypes.linesTranslucent()
-				: RenderTypes.lines();
-
 		// Layer MineSight's high-contrast outline over vanilla instead of replacing vanilla selection behavior.
 		ShapeRenderer.renderShape(
 				context.poseStack(),
-				context.bufferSource().getBuffer(renderType),
+				context.bufferSource().getBuffer(RenderTypes.lines()),
 				outlineRenderState.shape(),
 				x,
 				y,
 				z,
 				configuredColor(),
-				Math.max(1.0F, ClientConfig.targetHighlightLineWidth)
+				configuredLineWidth()
 		);
+	}
+
+	private static float configuredLineWidth() {
+		float baseLineWidth = Math.max(1.0F, ClientConfig.targetHighlightLineWidth);
+		if (!ClientConfig.targetHighlightPulseEnabled || ClientConfig.targetHighlightPulseSpeed <= 0.0F) {
+			return baseLineWidth;
+		}
+
+		double seconds = System.nanoTime() / 1_000_000_000.0D;
+		double wave = Math.sin(seconds * ClientConfig.targetHighlightPulseSpeed * Math.PI * 2.0D);
+		return Math.max(1.0F, baseLineWidth + (float) wave * 0.35F);
 	}
 
 	private static int configuredColor() {

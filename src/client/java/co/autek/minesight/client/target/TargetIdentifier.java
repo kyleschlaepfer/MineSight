@@ -92,7 +92,7 @@ public final class TargetIdentifier {
 		double distance = start.distanceTo(hit.getLocation());
 
 		if (!ClientConfig.detailedOutput) {
-			MineSightOutput.sendMessage("Target block: " + name + ", " + formatDistance(distance) + " blocks away.");
+			MineSightOutput.sendMessage(name + ", " + formatDistance(distance) + " blocks away.");
 			return;
 		}
 
@@ -109,7 +109,7 @@ public final class TargetIdentifier {
 		double distance = start.distanceTo(hit.getLocation());
 
 		if (!ClientConfig.detailedOutput) {
-			MineSightOutput.sendMessage("Target entity: " + name + ", " + formatDistance(distance) + " blocks away.");
+			MineSightOutput.sendMessage(name + ", " + formatDistance(distance) + " blocks away.");
 			return;
 		}
 
