@@ -78,6 +78,7 @@ public class MineSightSettingsScreen extends Screen {
 			case TARGET_HIGHLIGHT -> addTargetHighlightControls();
 			case TARGET_INFO_HUD -> addTargetInfoHudControls();
 			case AUTO_IDENTIFY -> addAutoIdentifyControls();
+			case MOB_AWARENESS -> addMobAwarenessControls();
 		}
 	}
 
@@ -157,6 +158,39 @@ public class MineSightSettingsScreen extends Screen {
 		addSlider(leftX(), y, "minesight.option.auto_identify_min_distance_change", 0.0D, 5.0D, 1, () -> ClientConfig.get().autoIdentifyMinDistanceChange, value -> ClientConfig.get().autoIdentifyMinDistanceChange = value);
 	}
 
+	private void addMobAwarenessControls() {
+		int y = CONTROLS_START_Y;
+		addToggle(leftX(), y, "minesight.setting.mob_awareness_enabled", () -> ClientConfig.get().mobAwarenessEnabled, value -> ClientConfig.get().mobAwarenessEnabled = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_radius", 4.0D, 64.0D, 0, () -> ClientConfig.get().mobAwarenessRadius, value -> ClientConfig.get().mobAwarenessRadius = value);
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.mob_awareness_danger_radius", 2.0D, 32.0D, 0, () -> ClientConfig.get().mobAwarenessDangerRadius, value -> ClientConfig.get().mobAwarenessDangerRadius = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_ring_radius", 24.0D, 120.0D, 0, () -> ClientConfig.get().mobAwarenessRingRadius, value -> ClientConfig.get().mobAwarenessRingRadius = (int) Math.round(value));
+		y += ROW_HEIGHT;
+		addToggle(leftX(), y, "minesight.setting.mob_awareness_show_passive", () -> ClientConfig.get().mobAwarenessShowPassive, value -> ClientConfig.get().mobAwarenessShowPassive = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addToggle(rightX(), y, "minesight.setting.mob_awareness_show_neutral", () -> ClientConfig.get().mobAwarenessShowNeutral, value -> ClientConfig.get().mobAwarenessShowNeutral = value);
+		y += ROW_HEIGHT;
+		addToggle(leftX(), y, "minesight.setting.mob_awareness_show_hostile", () -> ClientConfig.get().mobAwarenessShowHostile, value -> ClientConfig.get().mobAwarenessShowHostile = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_max_indicators", 1.0D, 32.0D, 0, () -> ClientConfig.get().mobAwarenessMaxIndicators, value -> ClientConfig.get().mobAwarenessMaxIndicators = (int) Math.round(value));
+		y += ROW_HEIGHT;
+		addToggle(leftX(), y, "minesight.setting.mob_awareness_pulse_red_threats", () -> ClientConfig.get().mobAwarenessPulseRedThreats, value -> ClientConfig.get().mobAwarenessPulseRedThreats = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_alpha", 0.1D, 1.0D, 2, () -> ClientConfig.get().mobAwarenessAlpha, value -> ClientConfig.get().mobAwarenessAlpha = value);
+	}
+
 	private void addToggle(int x, int y, String translationKey, BooleanSupplier getter, BooleanSetter setter) {
 		addRenderableWidget(Button.builder(toggleLabel(translationKey, getter.get()), button -> {
 			setter.set(!getter.get());
@@ -203,7 +237,7 @@ public class MineSightSettingsScreen extends Screen {
 
 	private int tabWidth() {
 		int availableWidth = Math.min(this.width - 24, 420);
-		return Math.max(70, (availableWidth - TAB_GAP * (Section.values().length - 1)) / Section.values().length);
+		return Math.max(56, (availableWidth - TAB_GAP * (Section.values().length - 1)) / Section.values().length);
 	}
 
 	private int controlWidth() {
@@ -222,7 +256,8 @@ public class MineSightSettingsScreen extends Screen {
 		GENERAL(Component.translatable("minesight.option.general"), Component.translatable("minesight.option.general")),
 		TARGET_HIGHLIGHT(Component.translatable("minesight.tab.target_highlight"), Component.translatable("minesight.tab.target_highlight")),
 		TARGET_INFO_HUD(Component.translatable("minesight.tab.target_info_hud"), Component.translatable("minesight.tab.target_info_hud")),
-		AUTO_IDENTIFY(Component.translatable("minesight.tab.auto_identify"), Component.translatable("minesight.tab.auto_identify"));
+		AUTO_IDENTIFY(Component.translatable("minesight.tab.auto_identify"), Component.translatable("minesight.tab.auto_identify")),
+		MOB_AWARENESS(Component.translatable("minesight.setting.mob_awareness"), Component.translatable("minesight.setting.mob_awareness"));
 
 		private final Component title;
 		private final Component buttonLabel;

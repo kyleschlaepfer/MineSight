@@ -5,6 +5,7 @@
 	"key.minesight.toggle_target_highlight": "Toggle Target Highlight",
 	"key.minesight.toggle_target_info_hud": "Toggle Target Info HUD",
 	"key.minesight.toggle_auto_identify": "Toggle Auto Identify",
+	"key.minesight.toggle_mob_awareness": "Toggle Mob Awareness",
 	"key.minesight.reload_config": "Reload MineSight Config",
 	"category.minesight": "MineSight",
 	"key.category.minesight.minesight": "MineSight",
@@ -36,5 +37,16 @@
 	"minesight.option.auto_identify_cooldown_ticks": "Cooldown ticks",
 	"minesight.option.auto_identify_min_distance_change": "Minimum distance change",
 	"minesight.option.auto_identify_include_blocks": "Include blocks",
-	"minesight.option.auto_identify_include_entities": "Include entities"
+	"minesight.option.auto_identify_include_entities": "Include entities",
+	"minesight.setting.mob_awareness": "Mob Awareness",
+	"minesight.setting.mob_awareness_enabled": "Mob awareness enabled",
+	"minesight.setting.mob_awareness_radius": "Detection radius",
+	"minesight.setting.mob_awareness_danger_radius": "Danger radius",
+	"minesight.setting.mob_awareness_ring_radius": "Ring radius",
+	"minesight.setting.mob_awareness_show_passive": "Show passive",
+	"minesight.setting.mob_awareness_show_neutral": "Show neutral",
+	"minesight.setting.mob_awareness_show_hostile": "Show hostile",
+	"minesight.setting.mob_awareness_max_indicators": "Max indicators",
+	"minesight.setting.mob_awareness_pulse_red_threats": "Pulse red threats",
+	"minesight.setting.mob_awareness_alpha": "Alpha"
 }

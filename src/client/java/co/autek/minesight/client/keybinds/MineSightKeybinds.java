@@ -20,6 +20,7 @@ public final class MineSightKeybinds {
 	private static KeyMapping toggleTargetHighlight;
 	private static KeyMapping toggleTargetInfoHud;
 	private static KeyMapping toggleAutoIdentify;
+	private static KeyMapping toggleMobAwareness;
 	private static KeyMapping reloadConfig;
 
 	private MineSightKeybinds() {
@@ -32,6 +33,7 @@ public final class MineSightKeybinds {
 		toggleTargetHighlight = registerKey("key.minesight.toggle_target_highlight", GLFW.GLFW_KEY_H);
 		toggleTargetInfoHud = registerKey("key.minesight.toggle_target_info_hud", GLFW.GLFW_KEY_J);
 		toggleAutoIdentify = registerKey("key.minesight.toggle_auto_identify", GLFW.GLFW_KEY_K);
+		toggleMobAwareness = registerKey("key.minesight.toggle_mob_awareness", GLFW.GLFW_KEY_L);
 		reloadConfig = registerKey("key.minesight.reload_config", GLFW.GLFW_KEY_UNKNOWN);
 	}
 
@@ -80,6 +82,14 @@ public final class MineSightKeybinds {
 			MineSightOutput.sendMessage(ClientConfig.get().autoIdentifyEnabled
 					? "Auto identify enabled."
 					: "Auto identify disabled.");
+		}
+
+		while (toggleMobAwareness.consumeClick()) {
+			ClientConfig.get().mobAwarenessEnabled = !ClientConfig.get().mobAwarenessEnabled;
+			ClientConfig.save();
+			MineSightOutput.sendMessage(ClientConfig.get().mobAwarenessEnabled
+					? "Mob awareness enabled."
+					: "Mob awareness disabled.");
 		}
 
 		while (reloadConfig.consumeClick()) {

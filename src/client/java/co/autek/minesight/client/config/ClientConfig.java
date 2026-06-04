@@ -48,6 +48,17 @@ public final class ClientConfig {
 	public boolean autoIdentifyIncludeBlocks = true;
 	public boolean autoIdentifyIncludeEntities = true;
 
+	public boolean mobAwarenessEnabled = true;
+	public double mobAwarenessRadius = 24.0D;
+	public double mobAwarenessDangerRadius = 8.0D;
+	public int mobAwarenessRingRadius = 56;
+	public boolean mobAwarenessShowPassive = true;
+	public boolean mobAwarenessShowNeutral = true;
+	public boolean mobAwarenessShowHostile = true;
+	public int mobAwarenessMaxIndicators = 12;
+	public boolean mobAwarenessPulseRedThreats = true;
+	public double mobAwarenessAlpha = 0.85D;
+
 	public static ClientConfig get() {
 		return current;
 	}
@@ -121,6 +132,16 @@ public final class ClientConfig {
 		missingField |= setDouble(json, "autoIdentifyMinDistanceChange", value -> config.autoIdentifyMinDistanceChange = value);
 		missingField |= setBoolean(json, "autoIdentifyIncludeBlocks", value -> config.autoIdentifyIncludeBlocks = value);
 		missingField |= setBoolean(json, "autoIdentifyIncludeEntities", value -> config.autoIdentifyIncludeEntities = value);
+		missingField |= setBoolean(json, "mobAwarenessEnabled", value -> config.mobAwarenessEnabled = value);
+		missingField |= setDouble(json, "mobAwarenessRadius", value -> config.mobAwarenessRadius = value);
+		missingField |= setDouble(json, "mobAwarenessDangerRadius", value -> config.mobAwarenessDangerRadius = value);
+		missingField |= setInt(json, "mobAwarenessRingRadius", value -> config.mobAwarenessRingRadius = value);
+		missingField |= setBoolean(json, "mobAwarenessShowPassive", value -> config.mobAwarenessShowPassive = value);
+		missingField |= setBoolean(json, "mobAwarenessShowNeutral", value -> config.mobAwarenessShowNeutral = value);
+		missingField |= setBoolean(json, "mobAwarenessShowHostile", value -> config.mobAwarenessShowHostile = value);
+		missingField |= setInt(json, "mobAwarenessMaxIndicators", value -> config.mobAwarenessMaxIndicators = value);
+		missingField |= setBoolean(json, "mobAwarenessPulseRedThreats", value -> config.mobAwarenessPulseRedThreats = value);
+		missingField |= setDouble(json, "mobAwarenessAlpha", value -> config.mobAwarenessAlpha = value);
 		return missingField;
 	}
 
