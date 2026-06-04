@@ -20,6 +20,7 @@ public final class MineSightKeybinds {
 	private static KeyMapping toggleTargetHighlight;
 	private static KeyMapping toggleTargetInfoHud;
 	private static KeyMapping toggleAutoIdentify;
+	private static KeyMapping reloadConfig;
 
 	private MineSightKeybinds() {
 	}
@@ -31,6 +32,7 @@ public final class MineSightKeybinds {
 		toggleTargetHighlight = registerKey("key.minesight.toggle_target_highlight", GLFW.GLFW_KEY_H);
 		toggleTargetInfoHud = registerKey("key.minesight.toggle_target_info_hud", GLFW.GLFW_KEY_J);
 		toggleAutoIdentify = registerKey("key.minesight.toggle_auto_identify", GLFW.GLFW_KEY_K);
+		reloadConfig = registerKey("key.minesight.reload_config", GLFW.GLFW_KEY_UNKNOWN);
 	}
 
 	public static void handleClientTick(Minecraft client) {
@@ -39,41 +41,50 @@ public final class MineSightKeybinds {
 		}
 
 		while (identifyTarget.consumeClick()) {
-			if (ClientConfig.enabled) {
+			if (ClientConfig.get().enabled) {
 				TargetIdentifier.identifyCurrentTarget();
 			}
 		}
 
 		while (identifyHeldItem.consumeClick()) {
-			if (ClientConfig.enabled) {
+			if (ClientConfig.get().enabled) {
 				ItemDescriber.describeHeldItem();
 			}
 		}
 
 		while (toggleMineSight.consumeClick()) {
-			ClientConfig.enabled = !ClientConfig.enabled;
-			MineSightOutput.sendMessage(ClientConfig.enabled ? "MineSight enabled." : "MineSight disabled.");
+			ClientConfig.get().enabled = !ClientConfig.get().enabled;
+			ClientConfig.save();
+			MineSightOutput.sendMessage(ClientConfig.get().enabled ? "MineSight enabled." : "MineSight disabled.");
 		}
 
 		while (toggleTargetHighlight.consumeClick()) {
-			ClientConfig.targetHighlightEnabled = !ClientConfig.targetHighlightEnabled;
-			MineSightOutput.sendMessage(ClientConfig.targetHighlightEnabled
+			ClientConfig.get().targetHighlightEnabled = !ClientConfig.get().targetHighlightEnabled;
+			ClientConfig.save();
+			MineSightOutput.sendMessage(ClientConfig.get().targetHighlightEnabled
 					? "Target highlight enabled."
 					: "Target highlight disabled.");
 		}
 
 		while (toggleTargetInfoHud.consumeClick()) {
-			ClientConfig.targetInfoHudEnabled = !ClientConfig.targetInfoHudEnabled;
-			MineSightOutput.sendMessage(ClientConfig.targetInfoHudEnabled
+			ClientConfig.get().targetInfoHudEnabled = !ClientConfig.get().targetInfoHudEnabled;
+			ClientConfig.save();
+			MineSightOutput.sendMessage(ClientConfig.get().targetInfoHudEnabled
 					? "Target info HUD enabled."
 					: "Target info HUD disabled.");
 		}
 
 		while (toggleAutoIdentify.consumeClick()) {
-			ClientConfig.autoIdentifyEnabled = !ClientConfig.autoIdentifyEnabled;
-			MineSightOutput.sendMessage(ClientConfig.autoIdentifyEnabled
+			ClientConfig.get().autoIdentifyEnabled = !ClientConfig.get().autoIdentifyEnabled;
+			ClientConfig.save();
+			MineSightOutput.sendMessage(ClientConfig.get().autoIdentifyEnabled
 					? "Auto identify enabled."
 					: "Auto identify disabled.");
+		}
+
+		while (reloadConfig.consumeClick()) {
+			ClientConfig.reload();
+			MineSightOutput.sendMessage("MineSight config reloaded.");
 		}
 	}
 

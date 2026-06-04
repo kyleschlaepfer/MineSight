@@ -28,7 +28,7 @@ public final class TargetInfoProvider {
 		}
 
 		LocalPlayer player = client.player;
-		double maxDistance = ClientConfig.maxTargetDistance;
+		double maxDistance = ClientConfig.get().maxTargetDistance;
 		Vec3 start = player.getEyePosition(1.0F);
 		Vec3 look = player.getLookAngle();
 		Vec3 end = start.add(look.scale(maxDistance));

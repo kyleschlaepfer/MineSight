@@ -32,7 +32,8 @@ public final class TargetInfoHud {
 	}
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-		if (!ClientConfig.enabled || !ClientConfig.targetInfoHudEnabled) {
+		ClientConfig config = ClientConfig.get();
+		if (!config.enabled || !config.targetInfoHudEnabled) {
 			return;
 		}
 
@@ -42,15 +43,15 @@ public final class TargetInfoHud {
 		}
 
 		TargetInfo targetInfo = TargetInfoProvider.currentTarget();
-		List<String> lines = targetInfo.hudLines(ClientConfig.detailedOutput);
+		List<String> lines = targetInfo.hudLines(config.detailedOutput, config.targetInfoHudShowRegistryId);
 		if (lines.isEmpty()) {
 			return;
 		}
 
-		drawTextBox(graphics, client.font, lines);
+		drawTextBox(graphics, client.font, lines, config);
 	}
 
-	private static void drawTextBox(GuiGraphicsExtractor graphics, Font font, List<String> lines) {
+	private static void drawTextBox(GuiGraphicsExtractor graphics, Font font, List<String> lines, ClientConfig config) {
 		int contentWidth = 0;
 		for (String line : lines) {
 			contentWidth = Math.max(contentWidth, font.width(line));
@@ -58,16 +59,21 @@ public final class TargetInfoHud {
 
 		int boxWidth = contentWidth + PADDING * 2;
 		int boxHeight = lines.size() * font.lineHeight + (lines.size() - 1) * LINE_SPACING + PADDING * 2;
-		int x = (graphics.guiWidth() - boxWidth) / 2;
-		int y = graphics.guiHeight() / 2 + 24;
+		float scale = Math.max(0.5F, config.targetInfoHudScale);
+		int x = Math.round((graphics.guiWidth() - boxWidth * scale) / 2.0F + config.targetInfoHudXOffset);
+		int y = Math.round(graphics.guiHeight() / 2.0F + config.targetInfoHudYOffset);
 
-		graphics.fill(x, y, x + boxWidth, y + boxHeight, BACKGROUND_COLOR);
-		graphics.outline(x, y, boxWidth, boxHeight, BORDER_COLOR);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().scale(scale);
+		graphics.fill(0, 0, boxWidth, boxHeight, BACKGROUND_COLOR);
+		graphics.outline(0, 0, boxWidth, boxHeight, BORDER_COLOR);
 
 		int textY = y + PADDING;
 		for (String line : lines) {
-			graphics.text(font, line, x + PADDING, textY, TEXT_COLOR, true);
+			graphics.text(font, line, PADDING, textY - y, TEXT_COLOR, true);
 			textY += font.lineHeight + LINE_SPACING;
 		}
+		graphics.pose().popMatrix();
 	}
 }

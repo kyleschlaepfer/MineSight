@@ -1,32 +1,182 @@
 package co.autek.minesight.client.config;
 
+import co.autek.minesight.MineSight;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 /**
- * In-memory client settings for MineSight's first accessibility MVP.
+ * Persistent client settings for MineSight.
  */
 public final class ClientConfig {
-	public static boolean enabled = true;
-	public static boolean outputToActionBar = false;
-	public static boolean detailedOutput = true;
-	public static double maxTargetDistance = 32.0D;
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("minesight.json");
+	private static ClientConfig current = new ClientConfig();
 
-	// Target highlight settings. Persist these later when a real client config file exists.
-	public static boolean targetHighlightEnabled = true;
-	public static float targetHighlightRed = 0.0F;
-	public static float targetHighlightGreen = 1.0F;
-	public static float targetHighlightBlue = 1.0F;
-	public static float targetHighlightAlpha = 1.0F;
-	public static float targetHighlightLineWidth = 2.0F;
-	public static boolean targetHighlightPulseEnabled = true;
-	public static float targetHighlightPulseSpeed = 1.5F;
+	public boolean enabled = true;
+	public boolean outputToActionBar = false;
+	public boolean detailedOutput = true;
+	public double maxTargetDistance = 32.0D;
 
-	public static boolean targetInfoHudEnabled = true;
+	public boolean targetHighlightEnabled = true;
+	public float targetHighlightRed = 0.0F;
+	public float targetHighlightGreen = 1.0F;
+	public float targetHighlightBlue = 1.0F;
+	public float targetHighlightAlpha = 1.0F;
+	public float targetHighlightLineWidth = 2.0F;
+	public boolean targetHighlightPulseEnabled = true;
+	public float targetHighlightPulseSpeed = 1.5F;
 
-	public static boolean autoIdentifyEnabled = false;
-	public static int autoIdentifyCooldownTicks = 40;
-	public static double autoIdentifyMinDistanceChange = 0.5D;
-	public static boolean autoIdentifyIncludeBlocks = true;
-	public static boolean autoIdentifyIncludeEntities = true;
+	public boolean targetInfoHudEnabled = true;
+	public int targetInfoHudXOffset = 0;
+	public int targetInfoHudYOffset = 24;
+	public float targetInfoHudScale = 1.0F;
+	public boolean targetInfoHudShowRegistryId = true;
 
-	private ClientConfig() {
+	public boolean autoIdentifyEnabled = false;
+	public int autoIdentifyCooldownTicks = 40;
+	public double autoIdentifyMinDistanceChange = 0.5D;
+	public boolean autoIdentifyIncludeBlocks = true;
+	public boolean autoIdentifyIncludeEntities = true;
+
+	public static ClientConfig get() {
+		return current;
+	}
+
+	public static Path configPath() {
+		return CONFIG_PATH;
+	}
+
+	public static void load() {
+		ClientConfig loaded = new ClientConfig();
+		boolean shouldSave = !Files.exists(CONFIG_PATH);
+
+		if (Files.exists(CONFIG_PATH)) {
+			try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+				JsonElement element = JsonParser.parseReader(reader);
+				if (!element.isJsonObject()) {
+					throw new IllegalStateException("Expected JSON object");
+				}
+
+				JsonObject json = element.getAsJsonObject();
+				shouldSave = applyJson(json, loaded);
+			} catch (Exception exception) {
+				MineSight.LOGGER.warn("Failed to load MineSight config from {}. Using defaults.", CONFIG_PATH, exception);
+				loaded = new ClientConfig();
+				shouldSave = true;
+			}
+		}
+
+		current = loaded;
+		if (shouldSave) {
+			save();
+		}
+	}
+
+	public static void reload() {
+		load();
+	}
+
+	public static void save() {
+		try {
+			Files.createDirectories(CONFIG_PATH.getParent());
+			try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
+				GSON.toJson(current, writer);
+			}
+		} catch (IOException exception) {
+			MineSight.LOGGER.warn("Failed to save MineSight config to {}.", CONFIG_PATH, exception);
+		}
+	}
+
+	private static boolean applyJson(JsonObject json, ClientConfig config) {
+		boolean missingField = false;
+		missingField |= setBoolean(json, "enabled", value -> config.enabled = value);
+		missingField |= setBoolean(json, "outputToActionBar", value -> config.outputToActionBar = value);
+		missingField |= setBoolean(json, "detailedOutput", value -> config.detailedOutput = value);
+		missingField |= setDouble(json, "maxTargetDistance", value -> config.maxTargetDistance = value);
+		missingField |= setBoolean(json, "targetHighlightEnabled", value -> config.targetHighlightEnabled = value);
+		missingField |= setFloat(json, "targetHighlightRed", value -> config.targetHighlightRed = value);
+		missingField |= setFloat(json, "targetHighlightGreen", value -> config.targetHighlightGreen = value);
+		missingField |= setFloat(json, "targetHighlightBlue", value -> config.targetHighlightBlue = value);
+		missingField |= setFloat(json, "targetHighlightAlpha", value -> config.targetHighlightAlpha = value);
+		missingField |= setFloat(json, "targetHighlightLineWidth", value -> config.targetHighlightLineWidth = value);
+		missingField |= setBoolean(json, "targetHighlightPulseEnabled", value -> config.targetHighlightPulseEnabled = value);
+		missingField |= setFloat(json, "targetHighlightPulseSpeed", value -> config.targetHighlightPulseSpeed = value);
+		missingField |= setBoolean(json, "targetInfoHudEnabled", value -> config.targetInfoHudEnabled = value);
+		missingField |= setInt(json, "targetInfoHudXOffset", value -> config.targetInfoHudXOffset = value);
+		missingField |= setInt(json, "targetInfoHudYOffset", value -> config.targetInfoHudYOffset = value);
+		missingField |= setFloat(json, "targetInfoHudScale", value -> config.targetInfoHudScale = value);
+		missingField |= setBoolean(json, "targetInfoHudShowRegistryId", value -> config.targetInfoHudShowRegistryId = value);
+		missingField |= setBoolean(json, "autoIdentifyEnabled", value -> config.autoIdentifyEnabled = value);
+		missingField |= setInt(json, "autoIdentifyCooldownTicks", value -> config.autoIdentifyCooldownTicks = value);
+		missingField |= setDouble(json, "autoIdentifyMinDistanceChange", value -> config.autoIdentifyMinDistanceChange = value);
+		missingField |= setBoolean(json, "autoIdentifyIncludeBlocks", value -> config.autoIdentifyIncludeBlocks = value);
+		missingField |= setBoolean(json, "autoIdentifyIncludeEntities", value -> config.autoIdentifyIncludeEntities = value);
+		return missingField;
+	}
+
+	private static boolean setBoolean(JsonObject json, String key, BooleanSetter setter) {
+		if (!json.has(key)) {
+			return true;
+		}
+
+		setter.set(json.get(key).getAsBoolean());
+		return false;
+	}
+
+	private static boolean setInt(JsonObject json, String key, IntSetter setter) {
+		if (!json.has(key)) {
+			return true;
+		}
+
+		setter.set(json.get(key).getAsInt());
+		return false;
+	}
+
+	private static boolean setFloat(JsonObject json, String key, FloatSetter setter) {
+		if (!json.has(key)) {
+			return true;
+		}
+
+		setter.set(json.get(key).getAsFloat());
+		return false;
+	}
+
+	private static boolean setDouble(JsonObject json, String key, DoubleSetter setter) {
+		if (!json.has(key)) {
+			return true;
+		}
+
+		setter.set(json.get(key).getAsDouble());
+		return false;
+	}
+
+	@FunctionalInterface
+	private interface BooleanSetter {
+		void set(boolean value);
+	}
+
+	@FunctionalInterface
+	private interface IntSetter {
+		void set(int value);
+	}
+
+	@FunctionalInterface
+	private interface FloatSetter {
+		void set(float value);
+	}
+
+	@FunctionalInterface
+	private interface DoubleSetter {
+		void set(double value);
 	}
 }

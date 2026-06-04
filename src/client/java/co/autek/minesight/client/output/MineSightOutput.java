@@ -17,7 +17,7 @@ public final class MineSightOutput {
 		Component component = Component.literal(message);
 
 		// Future narrator or text-to-speech output should be added here so callers stay output-agnostic.
-		if (ClientConfig.outputToActionBar) {
+		if (ClientConfig.get().outputToActionBar) {
 			client.gui.setOverlayMessage(component, false);
 		} else {
 			client.gui.getChat().addClientSystemMessage(component);

@@ -31,7 +31,7 @@ public final class TargetHighlightRenderer {
 	}
 
 	private static boolean shouldRender(LevelRenderContext context, BlockOutlineRenderState outlineRenderState) {
-		if (!ClientConfig.enabled || !ClientConfig.targetHighlightEnabled || outlineRenderState == null) {
+		if (!ClientConfig.get().enabled || !ClientConfig.get().targetHighlightEnabled || outlineRenderState == null) {
 			return false;
 		}
 
@@ -60,7 +60,7 @@ public final class TargetHighlightRenderer {
 	}
 
 	private static boolean isWithinMaxTargetDistance(Vec3 cameraPos, Vec3 hitPos) {
-		double maxDistance = ClientConfig.maxTargetDistance;
+		double maxDistance = ClientConfig.get().maxTargetDistance;
 		return maxDistance <= 0.0D || cameraPos.distanceToSqr(hitPos) <= maxDistance * maxDistance;
 	}
 
@@ -85,21 +85,21 @@ public final class TargetHighlightRenderer {
 	}
 
 	private static float configuredLineWidth() {
-		float baseLineWidth = Math.max(1.0F, ClientConfig.targetHighlightLineWidth);
-		if (!ClientConfig.targetHighlightPulseEnabled || ClientConfig.targetHighlightPulseSpeed <= 0.0F) {
+		float baseLineWidth = Math.max(1.0F, ClientConfig.get().targetHighlightLineWidth);
+		if (!ClientConfig.get().targetHighlightPulseEnabled || ClientConfig.get().targetHighlightPulseSpeed <= 0.0F) {
 			return baseLineWidth;
 		}
 
 		double seconds = System.nanoTime() / 1_000_000_000.0D;
-		double wave = Math.sin(seconds * ClientConfig.targetHighlightPulseSpeed * Math.PI * 2.0D);
+		double wave = Math.sin(seconds * ClientConfig.get().targetHighlightPulseSpeed * Math.PI * 2.0D);
 		return Math.max(1.0F, baseLineWidth + (float) wave * 0.35F);
 	}
 
 	private static int configuredColor() {
-		int alpha = colorComponent(ClientConfig.targetHighlightAlpha);
-		int red = colorComponent(ClientConfig.targetHighlightRed);
-		int green = colorComponent(ClientConfig.targetHighlightGreen);
-		int blue = colorComponent(ClientConfig.targetHighlightBlue);
+		int alpha = colorComponent(ClientConfig.get().targetHighlightAlpha);
+		int red = colorComponent(ClientConfig.get().targetHighlightRed);
+		int green = colorComponent(ClientConfig.get().targetHighlightGreen);
+		int blue = colorComponent(ClientConfig.get().targetHighlightBlue);
 		return alpha << 24 | red << 16 | green << 8 | blue;
 	}
 

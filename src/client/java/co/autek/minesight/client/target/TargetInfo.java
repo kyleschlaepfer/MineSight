@@ -47,13 +47,13 @@ public record TargetInfo(
 		};
 	}
 
-	public List<String> hudLines(boolean detailedOutput) {
+	public List<String> hudLines(boolean detailedOutput, boolean showRegistryId) {
 		if (!isPresent()) {
 			return List.of();
 		}
 
 		String firstLine = displayName + " - " + formattedDistance() + " blocks";
-		if (!detailedOutput || registryId == null) {
+		if (!detailedOutput || !showRegistryId || registryId == null) {
 			return List.of(firstLine);
 		}
 

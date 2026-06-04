@@ -17,7 +17,7 @@ public final class TargetAutoIdentifier {
 			return;
 		}
 
-		if (!ClientConfig.enabled || !ClientConfig.autoIdentifyEnabled) {
+		if (!ClientConfig.get().enabled || !ClientConfig.get().autoIdentifyEnabled) {
 			return;
 		}
 
@@ -32,22 +32,22 @@ public final class TargetAutoIdentifier {
 
 		boolean newTarget = !targetInfo.stableKey().equals(lastAnnouncedTargetKey);
 		boolean distanceChanged = !newTarget
-				&& Math.abs(targetInfo.distance() - lastAnnouncedDistance) >= ClientConfig.autoIdentifyMinDistanceChange;
+				&& Math.abs(targetInfo.distance() - lastAnnouncedDistance) >= ClientConfig.get().autoIdentifyMinDistanceChange;
 
 		if ((newTarget || distanceChanged) && cooldownTicks <= 0) {
-			MineSightOutput.sendMessage(ClientConfig.detailedOutput
+			MineSightOutput.sendMessage(ClientConfig.get().detailedOutput
 					? targetInfo.detailedMessage()
 					: targetInfo.simpleMessage());
 			lastAnnouncedTargetKey = targetInfo.stableKey();
 			lastAnnouncedDistance = targetInfo.distance();
-			cooldownTicks = Math.max(1, ClientConfig.autoIdentifyCooldownTicks);
+			cooldownTicks = Math.max(1, ClientConfig.get().autoIdentifyCooldownTicks);
 		}
 	}
 
 	private static boolean shouldAnnounceTargetType(TargetInfo targetInfo) {
 		return switch (targetInfo.type()) {
-			case BLOCK -> ClientConfig.autoIdentifyIncludeBlocks;
-			case ENTITY -> ClientConfig.autoIdentifyIncludeEntities;
+			case BLOCK -> ClientConfig.get().autoIdentifyIncludeBlocks;
+			case ENTITY -> ClientConfig.get().autoIdentifyIncludeEntities;
 			case NONE -> false;
 		};
 	}

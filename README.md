@@ -1,22 +1,69 @@
 # MineSight
 
-MineSight is a Fabric Minecraft accessibility mod focused on block, item, and environment identification for low-vision and visually impaired players.
+MineSight is a client-side Fabric accessibility mod for Minecraft 26.1.2. It helps low-vision and visually impaired players identify blocks, entities, held items, and nearby target information without adding gameplay content.
 
-## Setup
+## Current Features
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+- Identify the block or entity under the crosshair.
+- Identify the held item, including stack count and durability when relevant.
+- Toggle MineSight globally.
+- High-contrast cyan target block outline with optional pulse.
+- Target Info HUD near the crosshair.
+- Auto Identify Mode with cooldown/debounce.
+- Chat or actionbar output through one centralized output helper.
+- Persistent JSON client config.
+
+## Default Keybinds
+
+- `B`: Identify Target
+- `N`: Identify Held Item
+- `M`: Toggle MineSight
+- `H`: Toggle Target Highlight
+- `J`: Toggle Target Info HUD
+- `K`: Toggle Auto Identify
+- Unbound: Reload MineSight Config
+
+## Config
+
+MineSight stores client settings in:
+
+```text
+config/minesight.json
+```
+
+In a development run, this is usually:
+
+```text
+run/config/minesight.json
+```
+
+If the config file is missing, MineSight creates it with defaults. If fields are missing, MineSight keeps defaults for those fields and saves an updated file. If the file is invalid, MineSight logs a warning and falls back to defaults.
+
+## Settings Screen
+
+An in-game settings screen is planned. This pass intentionally avoids adding Cloth Config or Mod Menu until compatible versions for Minecraft/Fabric 26.1.2 are selected and tested.
 
 ## Planned Features
 
-- Target block/entity identification
-- Held item and inventory narration
-- High-contrast targeting assistance
-- Optional audio/navigation cues
-- Configurable accessibility settings
+- Cloth Config and Mod Menu integration for editing settings in game.
+- More configurable HUD positioning and styling.
+- Entity highlighting.
+- Environment scanning summaries.
+- Optional narrator/text-to-speech integration through the existing output helper.
 
-## Development Status
+## Development
 
-MineSight is currently an early Fabric 26.1.2 baseline.
+Run the client with:
+
+```powershell
+.\gradlew.bat runClient
+```
+
+Build with:
+
+```powershell
+.\gradlew.bat build
+```
 
 ## License
 

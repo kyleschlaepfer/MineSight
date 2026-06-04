@@ -9,7 +9,7 @@ public final class TargetIdentifier {
 
 	public static void identifyCurrentTarget() {
 		TargetInfo targetInfo = TargetInfoProvider.currentTarget();
-		MineSightOutput.sendMessage(ClientConfig.detailedOutput
+		MineSightOutput.sendMessage(ClientConfig.get().detailedOutput
 				? targetInfo.detailedMessage()
 				: targetInfo.simpleMessage());
 	}

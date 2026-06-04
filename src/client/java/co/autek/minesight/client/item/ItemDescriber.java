@@ -24,7 +24,7 @@ public final class ItemDescriber {
 		}
 
 		String name = stack.getHoverName().getString();
-		if (!ClientConfig.detailedOutput) {
+		if (!ClientConfig.get().detailedOutput) {
 			MineSightOutput.sendMessage("Held item: " + name + ", count " + stack.getCount() + ".");
 			return;
 		}
