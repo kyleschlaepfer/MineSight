@@ -23,7 +23,7 @@ public final class ClientConfig {
 	private static ClientConfig current = new ClientConfig();
 
 	public boolean enabled = true;
-	public boolean outputToActionBar = false;
+	public boolean outputToActionBar = true;
 	public boolean detailedOutput = true;
 	public double maxTargetDistance = 32.0D;
 

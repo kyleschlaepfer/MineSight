@@ -13,6 +13,17 @@ import java.util.function.DoubleSupplier;
 
 public class MineSightSettingsScreen extends Screen {
 	private static final Component TITLE = Component.translatable("minesight.screen.settings");
+	private static final int TITLE_Y = 12;
+	private static final int TAB_Y = 30;
+	private static final int TAB_HEIGHT = 20;
+	private static final int TAB_GAP = 4;
+	private static final int SECTION_LABEL_Y = 58;
+	private static final int CONTROLS_START_Y = 76;
+	private static final int ROW_HEIGHT = 24;
+	private static final int CONTROL_HEIGHT = 20;
+	private static final int CONTROL_GAP = 8;
+	private static final int LIGHT_TEXT = 0xFFCCCCCC;
+	private static final int WHITE_TEXT = 0xFFFFFFFF;
 	private final Screen parent;
 	private Section section = Section.GENERAL;
 
@@ -38,22 +49,26 @@ public class MineSightSettingsScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		graphics.centeredText(this.font, TITLE, this.width / 2, 12, 0xFFFFFFFF);
-		graphics.centeredText(this.font, section.title, this.width / 2, 38, 0xFF00FFFF);
+		graphics.centeredText(this.font, TITLE, this.width / 2, TITLE_Y, WHITE_TEXT);
+		graphics.centeredText(this.font, section.title, this.width / 2, SECTION_LABEL_Y, LIGHT_TEXT);
 	}
 
 	private void addSectionButtons() {
-		int buttonWidth = 92;
-		int startX = this.width / 2 - (buttonWidth * Section.values().length + 12) / 2;
-		int y = 24;
+		int buttonWidth = tabWidth();
+		int totalWidth = buttonWidth * Section.values().length + TAB_GAP * (Section.values().length - 1);
+		int startX = this.width / 2 - totalWidth / 2;
+		int y = TAB_Y;
 		int x = startX;
 		for (Section candidate : Section.values()) {
-			Button button = Button.builder(candidate.buttonLabel, ignored -> switchSection(candidate))
-					.bounds(x, y, buttonWidth, 20)
+			Component label = candidate == section
+					? Component.literal("> " + candidate.buttonLabel.getString())
+					: candidate.buttonLabel;
+			Button button = Button.builder(label, ignored -> switchSection(candidate))
+					.bounds(x, y, buttonWidth, TAB_HEIGHT)
 					.build();
 			button.active = candidate != section;
 			addRenderableWidget(button);
-			x += buttonWidth + 4;
+			x += buttonWidth + TAB_GAP;
 		}
 	}
 
@@ -67,48 +82,78 @@ public class MineSightSettingsScreen extends Screen {
 	}
 
 	private void addGeneralControls() {
-		int y = 60;
+		int y = CONTROLS_START_Y;
 		addToggle(leftX(), y, "minesight.option.enabled", () -> ClientConfig.get().enabled, value -> ClientConfig.get().enabled = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addToggle(rightX(), y, "minesight.option.output_to_actionbar", () -> ClientConfig.get().outputToActionBar, value -> ClientConfig.get().outputToActionBar = value);
-		y += 24;
+		y += ROW_HEIGHT;
 		addToggle(leftX(), y, "minesight.option.detailed_output", () -> ClientConfig.get().detailedOutput, value -> ClientConfig.get().detailedOutput = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addSlider(rightX(), y, "minesight.option.max_target_distance", 4.0D, 128.0D, 0, () -> ClientConfig.get().maxTargetDistance, value -> ClientConfig.get().maxTargetDistance = value);
 	}
 
 	private void addTargetHighlightControls() {
-		int y = 60;
+		int y = CONTROLS_START_Y;
 		addToggle(leftX(), y, "minesight.option.target_highlight", () -> ClientConfig.get().targetHighlightEnabled, value -> ClientConfig.get().targetHighlightEnabled = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addToggle(rightX(), y, "minesight.option.target_highlight_pulse", () -> ClientConfig.get().targetHighlightPulseEnabled, value -> ClientConfig.get().targetHighlightPulseEnabled = value);
-		y += 24;
+		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.highlight_red", 0.0D, 1.0D, 2, () -> ClientConfig.get().targetHighlightRed, value -> ClientConfig.get().targetHighlightRed = (float) value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addSlider(rightX(), y, "minesight.option.highlight_green", 0.0D, 1.0D, 2, () -> ClientConfig.get().targetHighlightGreen, value -> ClientConfig.get().targetHighlightGreen = (float) value);
-		y += 24;
+		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.highlight_blue", 0.0D, 1.0D, 2, () -> ClientConfig.get().targetHighlightBlue, value -> ClientConfig.get().targetHighlightBlue = (float) value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addSlider(rightX(), y, "minesight.option.highlight_alpha", 0.1D, 1.0D, 2, () -> ClientConfig.get().targetHighlightAlpha, value -> ClientConfig.get().targetHighlightAlpha = (float) value);
-		y += 24;
+		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.highlight_line_width", 1.0D, 8.0D, 1, () -> ClientConfig.get().targetHighlightLineWidth, value -> ClientConfig.get().targetHighlightLineWidth = (float) value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addSlider(rightX(), y, "minesight.option.target_highlight_pulse_speed", 0.1D, 5.0D, 1, () -> ClientConfig.get().targetHighlightPulseSpeed, value -> ClientConfig.get().targetHighlightPulseSpeed = (float) value);
 	}
 
 	private void addTargetInfoHudControls() {
-		int y = 60;
+		int y = CONTROLS_START_Y;
 		addToggle(leftX(), y, "minesight.option.target_info_hud", () -> ClientConfig.get().targetInfoHudEnabled, value -> ClientConfig.get().targetInfoHudEnabled = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addToggle(rightX(), y, "minesight.option.target_info_hud_registry_id", () -> ClientConfig.get().targetInfoHudShowRegistryId, value -> ClientConfig.get().targetInfoHudShowRegistryId = value);
-		y += 24;
+		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.target_info_hud_x_offset", -160.0D, 160.0D, 0, () -> ClientConfig.get().targetInfoHudXOffset, value -> ClientConfig.get().targetInfoHudXOffset = (int) Math.round(value));
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addSlider(rightX(), y, "minesight.option.target_info_hud_y_offset", -80.0D, 120.0D, 0, () -> ClientConfig.get().targetInfoHudYOffset, value -> ClientConfig.get().targetInfoHudYOffset = (int) Math.round(value));
-		y += 24;
+		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.target_info_hud_scale", 0.5D, 2.0D, 2, () -> ClientConfig.get().targetInfoHudScale, value -> ClientConfig.get().targetInfoHudScale = (float) value);
 	}
 
 	private void addAutoIdentifyControls() {
-		int y = 60;
+		int y = CONTROLS_START_Y;
 		addToggle(leftX(), y, "minesight.option.auto_identify", () -> ClientConfig.get().autoIdentifyEnabled, value -> ClientConfig.get().autoIdentifyEnabled = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addToggle(rightX(), y, "minesight.option.auto_identify_include_blocks", () -> ClientConfig.get().autoIdentifyIncludeBlocks, value -> ClientConfig.get().autoIdentifyIncludeBlocks = value);
-		y += 24;
+		y += ROW_HEIGHT;
 		addToggle(leftX(), y, "minesight.option.auto_identify_include_entities", () -> ClientConfig.get().autoIdentifyIncludeEntities, value -> ClientConfig.get().autoIdentifyIncludeEntities = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
 		addSlider(rightX(), y, "minesight.option.auto_identify_cooldown_ticks", 10.0D, 200.0D, 0, () -> ClientConfig.get().autoIdentifyCooldownTicks, value -> ClientConfig.get().autoIdentifyCooldownTicks = (int) Math.round(value));
-		y += 24;
+		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.auto_identify_min_distance_change", 0.0D, 5.0D, 1, () -> ClientConfig.get().autoIdentifyMinDistanceChange, value -> ClientConfig.get().autoIdentifyMinDistanceChange = value);
 	}
 
@@ -117,11 +162,11 @@ public class MineSightSettingsScreen extends Screen {
 			setter.set(!getter.get());
 			ClientConfig.save();
 			button.setMessage(toggleLabel(translationKey, getter.get()));
-		}).bounds(x, y, 150, 20).build());
+		}).bounds(x, y, controlWidth(), CONTROL_HEIGHT).build());
 	}
 
 	private void addSlider(int x, int y, String translationKey, double min, double max, int decimals, DoubleSupplier getter, DoubleConsumer setter) {
-		addRenderableWidget(new MineSightSlider(x, y, 150, 20, Component.translatable(translationKey), min, max, decimals, getter, setter));
+		addRenderableWidget(new MineSightSlider(x, y, controlWidth(), CONTROL_HEIGHT, Component.translatable(translationKey), min, max, decimals, getter, setter));
 	}
 
 	private Component toggleLabel(String translationKey, boolean enabled) {
@@ -141,18 +186,43 @@ public class MineSightSettingsScreen extends Screen {
 	}
 
 	private int leftX() {
-		return this.width / 2 - 154;
+		if (!usesTwoColumns()) {
+			return this.width / 2 - controlWidth() / 2;
+		}
+
+		return this.width / 2 - controlWidth() - CONTROL_GAP / 2;
 	}
 
 	private int rightX() {
-		return this.width / 2 + 4;
+		if (!usesTwoColumns()) {
+			return leftX();
+		}
+
+		return this.width / 2 + CONTROL_GAP / 2;
+	}
+
+	private int tabWidth() {
+		int availableWidth = Math.min(this.width - 24, 420);
+		return Math.max(70, (availableWidth - TAB_GAP * (Section.values().length - 1)) / Section.values().length);
+	}
+
+	private int controlWidth() {
+		if (!usesTwoColumns()) {
+			return Math.max(160, Math.min(220, this.width - 40));
+		}
+
+		return Math.max(150, Math.min(180, (this.width - 48 - CONTROL_GAP) / 2));
+	}
+
+	private boolean usesTwoColumns() {
+		return this.width >= 360;
 	}
 
 	private enum Section {
 		GENERAL(Component.translatable("minesight.option.general"), Component.translatable("minesight.option.general")),
-		TARGET_HIGHLIGHT(Component.translatable("minesight.option.target_highlight"), Component.translatable("minesight.option.target_highlight")),
-		TARGET_INFO_HUD(Component.translatable("minesight.option.target_info_hud"), Component.translatable("minesight.option.target_info_hud")),
-		AUTO_IDENTIFY(Component.translatable("minesight.option.auto_identify"), Component.translatable("minesight.option.auto_identify"));
+		TARGET_HIGHLIGHT(Component.translatable("minesight.tab.target_highlight"), Component.translatable("minesight.tab.target_highlight")),
+		TARGET_INFO_HUD(Component.translatable("minesight.tab.target_info_hud"), Component.translatable("minesight.tab.target_info_hud")),
+		AUTO_IDENTIFY(Component.translatable("minesight.tab.auto_identify"), Component.translatable("minesight.tab.auto_identify"));
 
 		private final Component title;
 		private final Component buttonLabel;
