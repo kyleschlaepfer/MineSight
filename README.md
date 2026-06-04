@@ -12,6 +12,7 @@ MineSight is a client-side Fabric accessibility mod for Minecraft 26.1.2. It hel
 - Auto Identify Mode with cooldown/debounce.
 - Chat or actionbar output through one centralized output helper.
 - Persistent JSON client config.
+- In-game MineSight settings screen from Minecraft's Options menu.
 
 ## Default Keybinds
 
@@ -41,11 +42,17 @@ If the config file is missing, MineSight creates it with defaults. If fields are
 
 ## Settings Screen
 
-An in-game settings screen is planned. This pass intentionally avoids adding Cloth Config or Mod Menu until compatible versions for Minecraft/Fabric 26.1.2 are selected and tested.
+Open the settings screen from either the main menu or pause menu:
+
+```text
+Options -> MineSight
+```
+
+The screen edits the same persistent config file. It is implemented as a small custom screen and does not require Cloth Config or Mod Menu.
 
 ## Planned Features
 
-- Cloth Config and Mod Menu integration for editing settings in game.
+- Optional Mod Menu integration for users who prefer opening settings from the Mods menu.
 - More configurable HUD positioning and styling.
 - Entity highlighting.
 - Environment scanning summaries.
