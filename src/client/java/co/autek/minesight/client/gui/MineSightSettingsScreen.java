@@ -19,13 +19,14 @@ public class MineSightSettingsScreen extends Screen {
 	private static final int TAB_GAP = 4;
 	private static final int SECTION_LABEL_Y = 58;
 	private static final int CONTROLS_START_Y = 76;
-	private static final int ROW_HEIGHT = 24;
+	private static final int ROW_HEIGHT = 22;
 	private static final int CONTROL_HEIGHT = 20;
 	private static final int CONTROL_GAP = 8;
 	private static final int LIGHT_TEXT = 0xFFCCCCCC;
 	private static final int WHITE_TEXT = 0xFFFFFFFF;
 	private final Screen parent;
 	private Section section = Section.GENERAL;
+	private MobAwarenessPage mobAwarenessPage = MobAwarenessPage.APPEARANCE;
 
 	public MineSightSettingsScreen(Screen parent) {
 		super(TITLE);
@@ -160,17 +161,73 @@ public class MineSightSettingsScreen extends Screen {
 
 	private void addMobAwarenessControls() {
 		int y = CONTROLS_START_Y;
-		addToggle(leftX(), y, "minesight.setting.mob_awareness_enabled", () -> ClientConfig.get().mobAwarenessEnabled, value -> ClientConfig.get().mobAwarenessEnabled = value);
+		addCycle(leftX(), y, "minesight.setting.mob_awareness_page", () -> mobAwarenessPage.label, () -> {
+			mobAwarenessPage = mobAwarenessPage.next();
+			rebuildWidgets();
+		});
 		if (!usesTwoColumns()) {
 			y += ROW_HEIGHT;
 		}
-		addSlider(rightX(), y, "minesight.setting.mob_awareness_radius", 4.0D, 64.0D, 0, () -> ClientConfig.get().mobAwarenessRadius, value -> ClientConfig.get().mobAwarenessRadius = value);
+		addToggle(rightX(), y, "minesight.setting.mob_awareness_enabled", () -> ClientConfig.get().mobAwarenessEnabled, value -> ClientConfig.get().mobAwarenessEnabled = value);
 		y += ROW_HEIGHT;
-		addSlider(leftX(), y, "minesight.setting.mob_awareness_danger_radius", 2.0D, 32.0D, 0, () -> ClientConfig.get().mobAwarenessDangerRadius, value -> ClientConfig.get().mobAwarenessDangerRadius = value);
+
+		switch (mobAwarenessPage) {
+			case APPEARANCE -> addMobAwarenessAppearanceControls(y);
+			case FILTERING -> addMobAwarenessFilteringControls(y);
+		}
+	}
+
+	private void addMobAwarenessAppearanceControls(int y) {
+		addCycle(leftX(), y, "minesight.setting.mob_awareness_marker_style", () -> Component.translatable(ClientConfig.get().mobAwarenessMarkerStyle.translationKey()), () -> {
+			ClientConfig.get().mobAwarenessMarkerStyle = ClientConfig.get().mobAwarenessMarkerStyle.next();
+			ClientConfig.save();
+			rebuildWidgets();
+		});
 		if (!usesTwoColumns()) {
 			y += ROW_HEIGHT;
 		}
 		addSlider(rightX(), y, "minesight.setting.mob_awareness_ring_radius", 24.0D, 120.0D, 0, () -> ClientConfig.get().mobAwarenessRingRadius, value -> ClientConfig.get().mobAwarenessRingRadius = (int) Math.round(value));
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.mob_awareness_marker_base_size", 2.0D, 12.0D, 1, () -> ClientConfig.get().mobAwarenessMarkerBaseSize, value -> {
+			ClientConfig.get().mobAwarenessMarkerBaseSize = value;
+			ClientConfig.get().mobAwarenessMarkerMaxSize = Math.max(ClientConfig.get().mobAwarenessMarkerMaxSize, value);
+		});
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_marker_max_size", 6.0D, 20.0D, 1, () -> ClientConfig.get().mobAwarenessMarkerMaxSize, value -> ClientConfig.get().mobAwarenessMarkerMaxSize = Math.max(value, ClientConfig.get().mobAwarenessMarkerBaseSize));
+		y += ROW_HEIGHT;
+		addToggle(leftX(), y, "minesight.setting.mob_awareness_scale_by_distance", () -> ClientConfig.get().mobAwarenessScaleByDistance, value -> ClientConfig.get().mobAwarenessScaleByDistance = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addToggle(rightX(), y, "minesight.setting.mob_awareness_show_ring_guide", () -> ClientConfig.get().mobAwarenessShowRingGuide, value -> ClientConfig.get().mobAwarenessShowRingGuide = value);
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.mob_awareness_ring_guide_alpha", 0.0D, 1.0D, 2, () -> ClientConfig.get().mobAwarenessRingGuideAlpha, value -> ClientConfig.get().mobAwarenessRingGuideAlpha = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addToggle(rightX(), y, "minesight.setting.mob_awareness_marker_border_enabled", () -> ClientConfig.get().mobAwarenessMarkerBorderEnabled, value -> ClientConfig.get().mobAwarenessMarkerBorderEnabled = value);
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.mob_awareness_marker_border_alpha", 0.0D, 1.0D, 2, () -> ClientConfig.get().mobAwarenessMarkerBorderAlpha, value -> ClientConfig.get().mobAwarenessMarkerBorderAlpha = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_alpha", 0.1D, 1.0D, 2, () -> ClientConfig.get().mobAwarenessAlpha, value -> ClientConfig.get().mobAwarenessAlpha = value);
+	}
+
+	private void addMobAwarenessFilteringControls(int y) {
+		addSlider(leftX(), y, "minesight.setting.mob_awareness_radius", 4.0D, 64.0D, 0, () -> ClientConfig.get().mobAwarenessRadius, value -> ClientConfig.get().mobAwarenessRadius = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.mob_awareness_danger_radius", 2.0D, 32.0D, 0, () -> ClientConfig.get().mobAwarenessDangerRadius, value -> ClientConfig.get().mobAwarenessDangerRadius = value);
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.mob_awareness_max_indicators", 1.0D, 32.0D, 0, () -> ClientConfig.get().mobAwarenessMaxIndicators, value -> ClientConfig.get().mobAwarenessMaxIndicators = (int) Math.round(value));
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addToggle(rightX(), y, "minesight.setting.mob_awareness_threats_only", () -> ClientConfig.get().mobAwarenessThreatsOnly, value -> ClientConfig.get().mobAwarenessThreatsOnly = value);
 		y += ROW_HEIGHT;
 		addToggle(leftX(), y, "minesight.setting.mob_awareness_show_passive", () -> ClientConfig.get().mobAwarenessShowPassive, value -> ClientConfig.get().mobAwarenessShowPassive = value);
 		if (!usesTwoColumns()) {
@@ -182,13 +239,7 @@ public class MineSightSettingsScreen extends Screen {
 		if (!usesTwoColumns()) {
 			y += ROW_HEIGHT;
 		}
-		addSlider(rightX(), y, "minesight.setting.mob_awareness_max_indicators", 1.0D, 32.0D, 0, () -> ClientConfig.get().mobAwarenessMaxIndicators, value -> ClientConfig.get().mobAwarenessMaxIndicators = (int) Math.round(value));
-		y += ROW_HEIGHT;
-		addToggle(leftX(), y, "minesight.setting.mob_awareness_pulse_red_threats", () -> ClientConfig.get().mobAwarenessPulseRedThreats, value -> ClientConfig.get().mobAwarenessPulseRedThreats = value);
-		if (!usesTwoColumns()) {
-			y += ROW_HEIGHT;
-		}
-		addSlider(rightX(), y, "minesight.setting.mob_awareness_alpha", 0.1D, 1.0D, 2, () -> ClientConfig.get().mobAwarenessAlpha, value -> ClientConfig.get().mobAwarenessAlpha = value);
+		addToggle(rightX(), y, "minesight.setting.mob_awareness_pulse_red_threats", () -> ClientConfig.get().mobAwarenessPulseRedThreats, value -> ClientConfig.get().mobAwarenessPulseRedThreats = value);
 	}
 
 	private void addToggle(int x, int y, String translationKey, BooleanSupplier getter, BooleanSetter setter) {
@@ -203,8 +254,19 @@ public class MineSightSettingsScreen extends Screen {
 		addRenderableWidget(new MineSightSlider(x, y, controlWidth(), CONTROL_HEIGHT, Component.translatable(translationKey), min, max, decimals, getter, setter));
 	}
 
+	private void addCycle(int x, int y, String translationKey, ComponentSupplier valueLabel, Runnable action) {
+		addRenderableWidget(Button.builder(cycleLabel(translationKey, valueLabel.get()), button -> {
+			action.run();
+			button.setMessage(cycleLabel(translationKey, valueLabel.get()));
+		}).bounds(x, y, controlWidth(), CONTROL_HEIGHT).build());
+	}
+
 	private Component toggleLabel(String translationKey, boolean enabled) {
 		return Component.literal(Component.translatable(translationKey).getString() + ": " + (enabled ? "On" : "Off"));
+	}
+
+	private Component cycleLabel(String translationKey, Component valueLabel) {
+		return Component.literal(Component.translatable(translationKey).getString() + ": " + valueLabel.getString());
 	}
 
 	private void switchSection(Section nextSection) {
@@ -268,6 +330,22 @@ public class MineSightSettingsScreen extends Screen {
 		}
 	}
 
+	private enum MobAwarenessPage {
+		APPEARANCE(Component.translatable("minesight.setting.mob_awareness_page.appearance")),
+		FILTERING(Component.translatable("minesight.setting.mob_awareness_page.filtering"));
+
+		private final Component label;
+
+		MobAwarenessPage(Component label) {
+			this.label = label;
+		}
+
+		private MobAwarenessPage next() {
+			MobAwarenessPage[] values = values();
+			return values[(ordinal() + 1) % values.length];
+		}
+	}
+
 	private static final class MineSightSlider extends AbstractSliderButton {
 		private final Component label;
 		private final double min;
@@ -319,5 +397,10 @@ public class MineSightSettingsScreen extends Screen {
 	@FunctionalInterface
 	private interface BooleanSetter {
 		void set(boolean value);
+	}
+
+	@FunctionalInterface
+	private interface ComponentSupplier {
+		Component get();
 	}
 }

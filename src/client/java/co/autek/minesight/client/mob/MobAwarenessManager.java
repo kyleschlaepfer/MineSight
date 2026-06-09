@@ -151,6 +151,10 @@ public final class MobAwarenessManager {
 	}
 
 	private static boolean shouldShowThreat(MobThreatLevel threatLevel, LivingEntity entity, ClientConfig config) {
+		if (config.mobAwarenessThreatsOnly && threatLevel == MobThreatLevel.PASSIVE) {
+			return false;
+		}
+
 		return switch (threatLevel) {
 			case PASSIVE -> config.mobAwarenessShowPassive;
 			case CAUTION -> config.mobAwarenessShowNeutral || config.mobAwarenessShowHostile && isHostileLike(entity);

@@ -11,8 +11,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.List;
 
 public final class MobAwarenessHud {
-	private static final int RING_DOT_COLOR = 0x44FFFFFF;
 	private static final int CROSSHAIR_CLEARANCE = 18;
+	private static final int RING_GUIDE_SEGMENTS = 72;
+	private static final double DANGER_SIZE_BOOST = 1.18D;
+	private static final double PASSIVE_SIZE_SCALE = 0.82D;
+	private static final double CAUTION_SIZE_SCALE = 0.98D;
 
 	private MobAwarenessHud() {
 	}
@@ -45,18 +48,28 @@ public final class MobAwarenessHud {
 		int centerY = graphics.guiHeight() / 2;
 		int ringRadius = Math.max(CROSSHAIR_CLEARANCE, config.mobAwarenessRingRadius);
 
-		drawSubtleRing(graphics, centerX, centerY, ringRadius);
+		if (config.mobAwarenessShowRingGuide) {
+			drawSubtleRing(graphics, centerX, centerY, ringRadius, config);
+		}
+
 		for (MobAwarenessEntry entry : entries) {
 			drawMarker(graphics, centerX, centerY, ringRadius, entry, config);
 		}
 	}
 
-	private static void drawSubtleRing(GuiGraphicsExtractor graphics, int centerX, int centerY, int radius) {
-		for (int i = 0; i < 16; i++) {
-			double angle = Math.PI * 2.0D * i / 16.0D;
+	private static void drawSubtleRing(GuiGraphicsExtractor graphics, int centerX, int centerY, int radius, ClientConfig config) {
+		int color = argb(
+				config.mobAwarenessRingGuideRed,
+				config.mobAwarenessRingGuideGreen,
+				config.mobAwarenessRingGuideBlue,
+				config.mobAwarenessRingGuideAlpha
+		);
+
+		for (int i = 0; i < RING_GUIDE_SEGMENTS; i++) {
+			double angle = Math.PI * 2.0D * i / RING_GUIDE_SEGMENTS;
 			int x = centerX + (int) Math.round(Math.sin(angle) * radius);
 			int y = centerY - (int) Math.round(Math.cos(angle) * radius);
-			graphics.fill(x - 1, y - 1, x + 1, y + 1, RING_DOT_COLOR);
+			graphics.fill(x, y, x + 1, y + 1, color);
 		}
 	}
 
@@ -64,22 +77,42 @@ public final class MobAwarenessHud {
 		double angle = entry.relativeAngleRadians();
 		int x = centerX + (int) Math.round(Math.sin(angle) * radius);
 		int y = centerY - (int) Math.round(Math.cos(angle) * radius);
-		int size = markerSize(entry, config);
+		int size = Math.max(2, (int) Math.round(markerSize(entry, config)));
 		int color = applyAlpha(entry.threatLevel().color(), markerAlpha(entry, config));
+		int borderColor = applyAlpha(0xFF000000, config.mobAwarenessMarkerBorderAlpha);
 
-		graphics.fill(x - size, y - size, x + size + 1, y + size + 1, color);
-		graphics.outline(x - size - 1, y - size - 1, size * 2 + 3, size * 2 + 3, 0xCC000000);
+		if (config.mobAwarenessMarkerBorderEnabled) {
+			drawShape(graphics, x, y, size + borderThickness(entry), config.mobAwarenessMarkerStyle, borderColor);
+		}
+
+		drawShape(graphics, x, y, size, config.mobAwarenessMarkerStyle, color);
 
 		if (entry.threatLevel() == MobThreatLevel.DANGER) {
-			graphics.outline(x - size - 3, y - size - 3, size * 2 + 7, size * 2 + 7, applyAlpha(color, 0.75D));
+			int accentColor = applyAlpha(entry.threatLevel().color(), markerAlpha(entry, config) * 0.7D);
+			drawShapeOutline(graphics, x, y, size + 3, config.mobAwarenessMarkerStyle, accentColor);
 		}
 	}
 
-	private static int markerSize(MobAwarenessEntry entry, ClientConfig config) {
-		double radius = Math.max(1.0D, config.mobAwarenessRadius);
-		double closeness = 1.0D - Math.min(entry.distance() / radius, 1.0D);
-		int baseSize = entry.threatLevel() == MobThreatLevel.DANGER ? 4 : 3;
-		return baseSize + (int) Math.round(closeness * 2.0D);
+	private static double markerSize(MobAwarenessEntry entry, ClientConfig config) {
+		double baseSize = Math.max(2.0D, config.mobAwarenessMarkerBaseSize);
+		double maxSize = Math.max(baseSize, config.mobAwarenessMarkerMaxSize);
+		double size;
+
+		if (config.mobAwarenessScaleByDistance) {
+			double radius = Math.max(1.0D, config.mobAwarenessRadius);
+			double closeness = 1.0D - Math.min(entry.distance() / radius, 1.0D);
+			size = baseSize + (maxSize - baseSize) * closeness;
+		} else {
+			size = baseSize;
+		}
+
+		size *= switch (entry.threatLevel()) {
+			case PASSIVE -> PASSIVE_SIZE_SCALE;
+			case CAUTION -> CAUTION_SIZE_SCALE;
+			case DANGER -> DANGER_SIZE_BOOST;
+		};
+
+		return Math.clamp(size, baseSize, maxSize);
 	}
 
 	private static double markerAlpha(MobAwarenessEntry entry, ClientConfig config) {
@@ -91,6 +124,71 @@ public final class MobAwarenessHud {
 			alpha *= pulse;
 		}
 		return alpha;
+	}
+
+	private static int borderThickness(MobAwarenessEntry entry) {
+		return entry.threatLevel() == MobThreatLevel.DANGER ? 2 : 1;
+	}
+
+	private static void drawShape(GuiGraphicsExtractor graphics, int centerX, int centerY, int size, MobMarkerStyle style, int color) {
+		switch (style) {
+			case CIRCLE -> drawCircle(graphics, centerX, centerY, size, color);
+			case SQUARE -> graphics.fill(centerX - size, centerY - size, centerX + size + 1, centerY + size + 1, color);
+			case DIAMOND -> drawDiamond(graphics, centerX, centerY, size, color);
+		}
+	}
+
+	private static void drawShapeOutline(GuiGraphicsExtractor graphics, int centerX, int centerY, int size, MobMarkerStyle style, int color) {
+		switch (style) {
+			case CIRCLE -> drawCircleOutline(graphics, centerX, centerY, size, color);
+			case SQUARE -> graphics.outline(centerX - size, centerY - size, size * 2 + 1, size * 2 + 1, color);
+			case DIAMOND -> drawDiamondOutline(graphics, centerX, centerY, size, color);
+		}
+	}
+
+	private static void drawCircle(GuiGraphicsExtractor graphics, int centerX, int centerY, int radius, int color) {
+		int radiusSqr = radius * radius;
+		for (int y = -radius; y <= radius; y++) {
+			int halfWidth = (int) Math.floor(Math.sqrt(radiusSqr - y * y));
+			graphics.fill(centerX - halfWidth, centerY + y, centerX + halfWidth + 1, centerY + y + 1, color);
+		}
+	}
+
+	private static void drawCircleOutline(GuiGraphicsExtractor graphics, int centerX, int centerY, int radius, int color) {
+		int innerRadius = Math.max(1, radius - 1);
+		int radiusSqr = radius * radius;
+		int innerRadiusSqr = innerRadius * innerRadius;
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x++) {
+				int distanceSqr = x * x + y * y;
+				if (distanceSqr <= radiusSqr && distanceSqr >= innerRadiusSqr) {
+					graphics.fill(centerX + x, centerY + y, centerX + x + 1, centerY + y + 1, color);
+				}
+			}
+		}
+	}
+
+	private static void drawDiamond(GuiGraphicsExtractor graphics, int centerX, int centerY, int radius, int color) {
+		for (int y = -radius; y <= radius; y++) {
+			int halfWidth = radius - Math.abs(y);
+			graphics.fill(centerX - halfWidth, centerY + y, centerX + halfWidth + 1, centerY + y + 1, color);
+		}
+	}
+
+	private static void drawDiamondOutline(GuiGraphicsExtractor graphics, int centerX, int centerY, int radius, int color) {
+		for (int y = -radius; y <= radius; y++) {
+			int halfWidth = radius - Math.abs(y);
+			graphics.fill(centerX - halfWidth, centerY + y, centerX - halfWidth + 1, centerY + y + 1, color);
+			graphics.fill(centerX + halfWidth, centerY + y, centerX + halfWidth + 1, centerY + y + 1, color);
+		}
+	}
+
+	private static int argb(float red, float green, float blue, double alpha) {
+		int a = (int) Math.round(Math.clamp(alpha, 0.0D, 1.0D) * 255.0D);
+		int r = (int) Math.round(Math.clamp(red, 0.0F, 1.0F) * 255.0F);
+		int g = (int) Math.round(Math.clamp(green, 0.0F, 1.0F) * 255.0F);
+		int b = (int) Math.round(Math.clamp(blue, 0.0F, 1.0F) * 255.0F);
+		return a << 24 | r << 16 | g << 8 | b;
 	}
 
 	private static int applyAlpha(int argb, double alpha) {

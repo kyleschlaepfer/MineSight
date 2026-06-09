@@ -1,6 +1,7 @@
 package co.autek.minesight.client.config;
 
 import co.autek.minesight.MineSight;
+import co.autek.minesight.client.mob.MobMarkerStyle;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -58,6 +59,18 @@ public final class ClientConfig {
 	public int mobAwarenessMaxIndicators = 12;
 	public boolean mobAwarenessPulseRedThreats = true;
 	public double mobAwarenessAlpha = 0.85D;
+	public MobMarkerStyle mobAwarenessMarkerStyle = MobMarkerStyle.CIRCLE;
+	public double mobAwarenessMarkerBaseSize = 5.0D;
+	public double mobAwarenessMarkerMaxSize = 14.0D;
+	public boolean mobAwarenessScaleByDistance = true;
+	public boolean mobAwarenessShowRingGuide = true;
+	public double mobAwarenessRingGuideAlpha = 0.25D;
+	public float mobAwarenessRingGuideRed = 0.8F;
+	public float mobAwarenessRingGuideGreen = 0.9F;
+	public float mobAwarenessRingGuideBlue = 1.0F;
+	public boolean mobAwarenessMarkerBorderEnabled = true;
+	public double mobAwarenessMarkerBorderAlpha = 0.9D;
+	public boolean mobAwarenessThreatsOnly = false;
 
 	public static ClientConfig get() {
 		return current;
@@ -142,6 +155,18 @@ public final class ClientConfig {
 		missingField |= setInt(json, "mobAwarenessMaxIndicators", value -> config.mobAwarenessMaxIndicators = value);
 		missingField |= setBoolean(json, "mobAwarenessPulseRedThreats", value -> config.mobAwarenessPulseRedThreats = value);
 		missingField |= setDouble(json, "mobAwarenessAlpha", value -> config.mobAwarenessAlpha = value);
+		missingField |= setMobMarkerStyle(json, "mobAwarenessMarkerStyle", value -> config.mobAwarenessMarkerStyle = value);
+		missingField |= setDouble(json, "mobAwarenessMarkerBaseSize", value -> config.mobAwarenessMarkerBaseSize = value);
+		missingField |= setDouble(json, "mobAwarenessMarkerMaxSize", value -> config.mobAwarenessMarkerMaxSize = value);
+		missingField |= setBoolean(json, "mobAwarenessScaleByDistance", value -> config.mobAwarenessScaleByDistance = value);
+		missingField |= setBoolean(json, "mobAwarenessShowRingGuide", value -> config.mobAwarenessShowRingGuide = value);
+		missingField |= setDouble(json, "mobAwarenessRingGuideAlpha", value -> config.mobAwarenessRingGuideAlpha = value);
+		missingField |= setFloat(json, "mobAwarenessRingGuideRed", value -> config.mobAwarenessRingGuideRed = value);
+		missingField |= setFloat(json, "mobAwarenessRingGuideGreen", value -> config.mobAwarenessRingGuideGreen = value);
+		missingField |= setFloat(json, "mobAwarenessRingGuideBlue", value -> config.mobAwarenessRingGuideBlue = value);
+		missingField |= setBoolean(json, "mobAwarenessMarkerBorderEnabled", value -> config.mobAwarenessMarkerBorderEnabled = value);
+		missingField |= setDouble(json, "mobAwarenessMarkerBorderAlpha", value -> config.mobAwarenessMarkerBorderAlpha = value);
+		missingField |= setBoolean(json, "mobAwarenessThreatsOnly", value -> config.mobAwarenessThreatsOnly = value);
 		return missingField;
 	}
 
@@ -181,6 +206,20 @@ public final class ClientConfig {
 		return false;
 	}
 
+	private static boolean setMobMarkerStyle(JsonObject json, String key, MobMarkerStyleSetter setter) {
+		if (!json.has(key)) {
+			return true;
+		}
+
+		try {
+			setter.set(MobMarkerStyle.valueOf(json.get(key).getAsString()));
+			return false;
+		} catch (IllegalArgumentException exception) {
+			MineSight.LOGGER.warn("Invalid MineSight config value for {}. Using default.", key);
+			return true;
+		}
+	}
+
 	@FunctionalInterface
 	private interface BooleanSetter {
 		void set(boolean value);
@@ -199,5 +238,10 @@ public final class ClientConfig {
 	@FunctionalInterface
 	private interface DoubleSetter {
 		void set(double value);
+	}
+
+	@FunctionalInterface
+	private interface MobMarkerStyleSetter {
+		void set(MobMarkerStyle value);
 	}
 }
