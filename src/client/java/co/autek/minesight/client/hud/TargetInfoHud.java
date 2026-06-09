@@ -14,11 +14,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.List;
 
 public final class TargetInfoHud {
-	private static final int PADDING = 5;
 	private static final int LINE_SPACING = 2;
-	private static final int BACKGROUND_COLOR = 0xCC000000;
-	private static final int BORDER_COLOR = 0xFF00FFFF;
-	private static final int TEXT_COLOR = 0xFFFFFFFF;
+	private static final int SCREEN_MARGIN = 4;
 
 	private TargetInfoHud() {
 	}
@@ -43,7 +40,12 @@ public final class TargetInfoHud {
 		}
 
 		TargetInfo targetInfo = TargetInfoProvider.currentTarget();
-		List<String> lines = targetInfo.hudLines(config.detailedOutput, config.targetInfoHudShowRegistryId);
+		List<String> lines = targetInfo.hudLines(
+				config.detailedOutput,
+				config.targetInfoHudCompactMode,
+				config.targetInfoHudShowDistance,
+				config.targetInfoHudShowRegistryId
+		);
 		if (lines.isEmpty()) {
 			return;
 		}
@@ -57,23 +59,55 @@ public final class TargetInfoHud {
 			contentWidth = Math.max(contentWidth, font.width(line));
 		}
 
-		int boxWidth = contentWidth + PADDING * 2;
-		int boxHeight = lines.size() * font.lineHeight + (lines.size() - 1) * LINE_SPACING + PADDING * 2;
-		float scale = Math.max(0.5F, config.targetInfoHudScale);
-		int x = Math.round((graphics.guiWidth() - boxWidth * scale) / 2.0F + config.targetInfoHudXOffset);
-		int y = Math.round(graphics.guiHeight() / 2.0F + config.targetInfoHudYOffset);
+		int padding = Math.clamp(config.targetInfoHudPadding, 2, 16);
+		int boxWidth = contentWidth + padding * 2;
+		int boxHeight = lines.size() * font.lineHeight + (lines.size() - 1) * LINE_SPACING + padding * 2;
+		float scale = Math.clamp(config.targetInfoHudScale, 0.5F, 2.0F);
+		int scaledBoxWidth = Math.round(boxWidth * scale);
+		int scaledBoxHeight = Math.round(boxHeight * scale);
+		int x = config.targetInfoHudAnchor.x(graphics.guiWidth(), scaledBoxWidth) + config.targetInfoHudXOffset;
+		int y = config.targetInfoHudAnchor.y(graphics.guiHeight(), scaledBoxHeight) + config.targetInfoHudYOffset;
+		x = clampToScreen(x, scaledBoxWidth, graphics.guiWidth());
+		y = clampToScreen(y, scaledBoxHeight, graphics.guiHeight());
+
+		int backgroundColor = argb(0.0F, 0.0F, 0.0F, config.targetInfoHudBackgroundAlpha);
+		int borderColor = argb(
+				config.targetInfoHudBorderRed,
+				config.targetInfoHudBorderGreen,
+				config.targetInfoHudBorderBlue,
+				config.targetInfoHudBorderAlpha
+		);
+		int textColor = argb(
+				config.targetInfoHudTextRed,
+				config.targetInfoHudTextGreen,
+				config.targetInfoHudTextBlue,
+				1.0D
+		);
 
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
 		graphics.pose().scale(scale);
-		graphics.fill(0, 0, boxWidth, boxHeight, BACKGROUND_COLOR);
-		graphics.outline(0, 0, boxWidth, boxHeight, BORDER_COLOR);
+		graphics.fill(0, 0, boxWidth, boxHeight, backgroundColor);
+		graphics.outline(0, 0, boxWidth, boxHeight, borderColor);
 
-		int textY = y + PADDING;
+		int textY = padding;
 		for (String line : lines) {
-			graphics.text(font, line, PADDING, textY - y, TEXT_COLOR, true);
+			graphics.text(font, line, padding, textY, textColor, true);
 			textY += font.lineHeight + LINE_SPACING;
 		}
 		graphics.pose().popMatrix();
+	}
+
+	private static int clampToScreen(int value, int size, int screenSize) {
+		int max = Math.max(SCREEN_MARGIN, screenSize - size - SCREEN_MARGIN);
+		return Math.clamp(value, SCREEN_MARGIN, max);
+	}
+
+	private static int argb(float red, float green, float blue, double alpha) {
+		int a = (int) Math.round(Math.clamp(alpha, 0.0D, 1.0D) * 255.0D);
+		int r = (int) Math.round(Math.clamp(red, 0.0F, 1.0F) * 255.0F);
+		int g = (int) Math.round(Math.clamp(green, 0.0F, 1.0F) * 255.0F);
+		int b = (int) Math.round(Math.clamp(blue, 0.0F, 1.0F) * 255.0F);
+		return a << 24 | r << 16 | g << 8 | b;
 	}
 }

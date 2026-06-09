@@ -131,15 +131,37 @@ public class MineSightSettingsScreen extends Screen {
 		if (!usesTwoColumns()) {
 			y += ROW_HEIGHT;
 		}
-		addToggle(rightX(), y, "minesight.option.target_info_hud_registry_id", () -> ClientConfig.get().targetInfoHudShowRegistryId, value -> ClientConfig.get().targetInfoHudShowRegistryId = value);
+		addCycle(rightX(), y, "minesight.setting.target_info_hud_anchor", () -> Component.translatable(ClientConfig.get().targetInfoHudAnchor.translationKey()), () -> {
+			ClientConfig.get().targetInfoHudAnchor = ClientConfig.get().targetInfoHudAnchor.next();
+			ClientConfig.save();
+			rebuildWidgets();
+		});
 		y += ROW_HEIGHT;
-		addSlider(leftX(), y, "minesight.option.target_info_hud_x_offset", -160.0D, 160.0D, 0, () -> ClientConfig.get().targetInfoHudXOffset, value -> ClientConfig.get().targetInfoHudXOffset = (int) Math.round(value));
+		addSlider(leftX(), y, "minesight.option.target_info_hud_x_offset", -240.0D, 240.0D, 0, () -> ClientConfig.get().targetInfoHudXOffset, value -> ClientConfig.get().targetInfoHudXOffset = (int) Math.round(value));
 		if (!usesTwoColumns()) {
 			y += ROW_HEIGHT;
 		}
-		addSlider(rightX(), y, "minesight.option.target_info_hud_y_offset", -80.0D, 120.0D, 0, () -> ClientConfig.get().targetInfoHudYOffset, value -> ClientConfig.get().targetInfoHudYOffset = (int) Math.round(value));
+		addSlider(rightX(), y, "minesight.option.target_info_hud_y_offset", -180.0D, 180.0D, 0, () -> ClientConfig.get().targetInfoHudYOffset, value -> ClientConfig.get().targetInfoHudYOffset = (int) Math.round(value));
 		y += ROW_HEIGHT;
 		addSlider(leftX(), y, "minesight.option.target_info_hud_scale", 0.5D, 2.0D, 2, () -> ClientConfig.get().targetInfoHudScale, value -> ClientConfig.get().targetInfoHudScale = (float) value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addToggle(rightX(), y, "minesight.setting.target_info_hud_compact_mode", () -> ClientConfig.get().targetInfoHudCompactMode, value -> ClientConfig.get().targetInfoHudCompactMode = value);
+		y += ROW_HEIGHT;
+		addToggle(leftX(), y, "minesight.setting.target_info_hud_show_distance", () -> ClientConfig.get().targetInfoHudShowDistance, value -> ClientConfig.get().targetInfoHudShowDistance = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addToggle(rightX(), y, "minesight.setting.target_info_hud_show_registry_id", () -> ClientConfig.get().targetInfoHudShowRegistryId, value -> ClientConfig.get().targetInfoHudShowRegistryId = value);
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.target_info_hud_background_alpha", 0.0D, 1.0D, 2, () -> ClientConfig.get().targetInfoHudBackgroundAlpha, value -> ClientConfig.get().targetInfoHudBackgroundAlpha = value);
+		if (!usesTwoColumns()) {
+			y += ROW_HEIGHT;
+		}
+		addSlider(rightX(), y, "minesight.setting.target_info_hud_border_alpha", 0.0D, 1.0D, 2, () -> ClientConfig.get().targetInfoHudBorderAlpha, value -> ClientConfig.get().targetInfoHudBorderAlpha = value);
+		y += ROW_HEIGHT;
+		addSlider(leftX(), y, "minesight.setting.target_info_hud_padding", 2.0D, 16.0D, 0, () -> ClientConfig.get().targetInfoHudPadding, value -> ClientConfig.get().targetInfoHudPadding = (int) Math.round(value));
 	}
 
 	private void addAutoIdentifyControls() {

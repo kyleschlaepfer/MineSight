@@ -1,6 +1,7 @@
 package co.autek.minesight.client.config;
 
 import co.autek.minesight.MineSight;
+import co.autek.minesight.client.hud.TargetInfoHudAnchor;
 import co.autek.minesight.client.mob.MobMarkerStyle;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -38,10 +39,22 @@ public final class ClientConfig {
 	public float targetHighlightPulseSpeed = 1.5F;
 
 	public boolean targetInfoHudEnabled = true;
+	public TargetInfoHudAnchor targetInfoHudAnchor = TargetInfoHudAnchor.BOTTOM_CENTER;
 	public int targetInfoHudXOffset = 0;
-	public int targetInfoHudYOffset = 24;
-	public float targetInfoHudScale = 1.0F;
-	public boolean targetInfoHudShowRegistryId = true;
+	public int targetInfoHudYOffset = -85;
+	public float targetInfoHudScale = 0.85F;
+	public boolean targetInfoHudShowRegistryId = false;
+	public double targetInfoHudBackgroundAlpha = 0.55D;
+	public double targetInfoHudBorderAlpha = 0.9D;
+	public float targetInfoHudBorderRed = 0.0F;
+	public float targetInfoHudBorderGreen = 1.0F;
+	public float targetInfoHudBorderBlue = 1.0F;
+	public float targetInfoHudTextRed = 1.0F;
+	public float targetInfoHudTextGreen = 1.0F;
+	public float targetInfoHudTextBlue = 1.0F;
+	public int targetInfoHudPadding = 6;
+	public boolean targetInfoHudCompactMode = true;
+	public boolean targetInfoHudShowDistance = true;
 
 	public boolean autoIdentifyEnabled = false;
 	public int autoIdentifyCooldownTicks = 40;
@@ -136,10 +149,22 @@ public final class ClientConfig {
 		missingField |= setBoolean(json, "targetHighlightPulseEnabled", value -> config.targetHighlightPulseEnabled = value);
 		missingField |= setFloat(json, "targetHighlightPulseSpeed", value -> config.targetHighlightPulseSpeed = value);
 		missingField |= setBoolean(json, "targetInfoHudEnabled", value -> config.targetInfoHudEnabled = value);
+		missingField |= setTargetInfoHudAnchor(json, "targetInfoHudAnchor", value -> config.targetInfoHudAnchor = value);
 		missingField |= setInt(json, "targetInfoHudXOffset", value -> config.targetInfoHudXOffset = value);
 		missingField |= setInt(json, "targetInfoHudYOffset", value -> config.targetInfoHudYOffset = value);
 		missingField |= setFloat(json, "targetInfoHudScale", value -> config.targetInfoHudScale = value);
 		missingField |= setBoolean(json, "targetInfoHudShowRegistryId", value -> config.targetInfoHudShowRegistryId = value);
+		missingField |= setDouble(json, "targetInfoHudBackgroundAlpha", value -> config.targetInfoHudBackgroundAlpha = value);
+		missingField |= setDouble(json, "targetInfoHudBorderAlpha", value -> config.targetInfoHudBorderAlpha = value);
+		missingField |= setFloat(json, "targetInfoHudBorderRed", value -> config.targetInfoHudBorderRed = value);
+		missingField |= setFloat(json, "targetInfoHudBorderGreen", value -> config.targetInfoHudBorderGreen = value);
+		missingField |= setFloat(json, "targetInfoHudBorderBlue", value -> config.targetInfoHudBorderBlue = value);
+		missingField |= setFloat(json, "targetInfoHudTextRed", value -> config.targetInfoHudTextRed = value);
+		missingField |= setFloat(json, "targetInfoHudTextGreen", value -> config.targetInfoHudTextGreen = value);
+		missingField |= setFloat(json, "targetInfoHudTextBlue", value -> config.targetInfoHudTextBlue = value);
+		missingField |= setInt(json, "targetInfoHudPadding", value -> config.targetInfoHudPadding = value);
+		missingField |= setBoolean(json, "targetInfoHudCompactMode", value -> config.targetInfoHudCompactMode = value);
+		missingField |= setBoolean(json, "targetInfoHudShowDistance", value -> config.targetInfoHudShowDistance = value);
 		missingField |= setBoolean(json, "autoIdentifyEnabled", value -> config.autoIdentifyEnabled = value);
 		missingField |= setInt(json, "autoIdentifyCooldownTicks", value -> config.autoIdentifyCooldownTicks = value);
 		missingField |= setDouble(json, "autoIdentifyMinDistanceChange", value -> config.autoIdentifyMinDistanceChange = value);
@@ -220,6 +245,20 @@ public final class ClientConfig {
 		}
 	}
 
+	private static boolean setTargetInfoHudAnchor(JsonObject json, String key, TargetInfoHudAnchorSetter setter) {
+		if (!json.has(key)) {
+			return true;
+		}
+
+		try {
+			setter.set(TargetInfoHudAnchor.valueOf(json.get(key).getAsString()));
+			return false;
+		} catch (IllegalArgumentException exception) {
+			MineSight.LOGGER.warn("Invalid MineSight config value for {}. Using default.", key);
+			return true;
+		}
+	}
+
 	@FunctionalInterface
 	private interface BooleanSetter {
 		void set(boolean value);
@@ -243,5 +282,10 @@ public final class ClientConfig {
 	@FunctionalInterface
 	private interface MobMarkerStyleSetter {
 		void set(MobMarkerStyle value);
+	}
+
+	@FunctionalInterface
+	private interface TargetInfoHudAnchorSetter {
+		void set(TargetInfoHudAnchor value);
 	}
 }

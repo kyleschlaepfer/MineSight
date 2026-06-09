@@ -48,13 +48,26 @@ public record TargetInfo(
 	}
 
 	public List<String> hudLines(boolean detailedOutput, boolean showRegistryId) {
+		return hudLines(detailedOutput, false, true, showRegistryId);
+	}
+
+	public List<String> hudLines(boolean detailedOutput, boolean compactMode, boolean showDistance, boolean showRegistryId) {
 		if (!isPresent()) {
 			return List.of();
 		}
 
-		String firstLine = displayName + " - " + formattedDistance() + " blocks";
-		if (!detailedOutput || !showRegistryId || registryId == null) {
+		String firstLine = displayName;
+		if (showDistance) {
+			firstLine += " - " + formattedDistance() + " blocks";
+		}
+
+		boolean includeRegistryId = detailedOutput && showRegistryId && registryId != null;
+		if (!includeRegistryId) {
 			return List.of(firstLine);
+		}
+
+		if (compactMode) {
+			return List.of(firstLine + " - " + registryId);
 		}
 
 		return List.of(firstLine, registryId.toString());
